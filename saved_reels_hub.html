@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saved Reels Hub — Minimal Details. Direct Links.</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            stonebg: '#F8F7F4',
+            cardbg: '#FFFFFF',
+            ink: '#18181B',
+            muted: '#71717A',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #18181B;
+      -webkit-font-smoothing: antialiased;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .card-hover {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(24, 24, 27, 0.06), 0 4px 10px -3px rgba(24, 24, 27, 0.04);
+      border-color: #D4D4D8;
+    }
+    @keyframes pulseHighlight {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.32); }
+    }
+    .highlight-reel {
+      animation: pulseHighlight 1.1s ease-in-out 2;
+      border-color: #10B981 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 sm:pb-10">
+
+  <!-- Header & Quick Stats Bar -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-zinc-200/80 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
+      <!-- Top Title Row & Primary Actions -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <div class="w-8 h-8 rounded-xl bg-zinc-900 text-white flex items-center justify-center shadow-sm">
+              <i data-lucide="bookmark" class="w-4 h-4"></i>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Saved Reels Hub</h1>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-zinc-900 text-white text-xs font-semibold">
+              <span id="totalSavedCount">292</span> Saved Reels
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-500 mt-1">Minimal details. Direct links. Tap Shared/Personal to toggle, or use Select for bulk actions.</p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center flex-wrap gap-2">
+          <button onclick="toggleSelectMode()" id="selectModeBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 text-xs sm:text-sm font-medium transition shadow-2xs cursor-pointer">
+            <i data-lucide="check-square" class="w-4 h-4 text-zinc-500"></i>
+            <span id="selectModeLabel">Select</span>
+          </button>
+          <button onclick="openSyncModal()" id="cloudSyncBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 text-xs sm:text-sm font-medium transition shadow-2xs cursor-pointer">
+            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-zinc-300"></span>
+            <i data-lucide="cloud" class="w-4 h-4 text-zinc-500"></i>
+            <span id="syncBtnLabel">Cloud Sync</span>
+          </button>
+          <button onclick="openImportExportModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 text-xs sm:text-sm font-medium transition shadow-2xs cursor-pointer">
+            <i data-lucide="folder-sync" class="w-4 h-4 text-zinc-500"></i>
+            <span>Import / Export</span>
+          </button>
+          <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs sm:text-sm font-medium transition shadow-sm cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Add Reel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Location & Destination Tracker Bar -->
+      <div id="locationTrackerSection" class="mt-3 pt-2.5 border-t border-zinc-100">
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onclick="toggleLocationsDrawer()"
+            aria-expanded="false"
+            id="toggleLocationsBtn"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-zinc-200/90 bg-zinc-50 hover:bg-zinc-100 text-xs font-semibold text-zinc-700 transition cursor-pointer"
+          >
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Locations</span>
+            <span id="locationTotalBadge" class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">0</span>
+            <i id="locationChevronIcon" data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-400 transition-transform duration-200"></i>
+          </button>
+
+          <span id="locationHelperHint" class="text-[11px] text-zinc-400 truncate">
+            Tap to browse destinations &amp; stay counts
+          </span>
+        </div>
+
+        <!-- Collapsible Dynamic Region & Destination Pills Container -->
+        <div id="locationCountersWrapper" class="hidden mt-2.5 max-h-44 overflow-y-auto pr-1">
+          <div id="locationCounters" class="flex flex-wrap items-center gap-1.5">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Collection Visibility Toggle -->
+      <div class="mt-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            type="text"
+            id="searchInput"
+            oninput="handleSearch(this.value)"
+            placeholder="Search locations (Kerala, Ooty, Namsai, Sri Lanka), stores, or notes... (Press /)"
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400 text-sm transition"
+          />
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 cursor-pointer">
+            <i data-lucide="x-circle" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Visibility Filter Pills (All / Shared / Personal) -->
+        <div class="inline-flex p-1 rounded-xl bg-zinc-100 border border-zinc-200/60 self-start sm:self-auto shrink-0">
+          <button onclick="setVisibilityFilter('all')" id="vis-all" class="vis-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-white text-zinc-900 shadow-2xs">
+            All (<span id="visCountAll">292</span>)
+          </button>
+          <button onclick="setVisibilityFilter('shared')" id="vis-shared" class="vis-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer text-zinc-600 hover:text-zinc-900">
+            Shared 🤝 (<span id="visCountShared">0</span>)
+          </button>
+          <button onclick="setVisibilityFilter('personal')" id="vis-personal" class="vis-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer text-zinc-600 hover:text-zinc-900">
+            Personal (<span id="visCountPersonal">292</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Navigation Tabs -->
+      <nav class="mt-3.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="Category Tabs">
+        <button onclick="setCategoryFilter('all')" id="tab-all" class="cat-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer bg-zinc-900 text-white">
+          <span>All</span>
+          <span id="count-all" class="px-1.5 py-0.5 text-[11px] rounded-full bg-white/20 text-white">0</span>
+        </button>
+        <button onclick="setCategoryFilter('travel')" id="tab-travel" class="cat-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer bg-white text-zinc-600 border border-zinc-200/80 hover:bg-zinc-50">
+          <span>✈️ Trips &amp; Stays</span>
+          <span id="count-travel" class="px-1.5 py-0.5 text-[11px] rounded-full bg-zinc-100 text-zinc-600">0</span>
+        </button>
+        <button onclick="setCategoryFilter('outfits')" id="tab-outfits" class="cat-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer bg-white text-zinc-600 border border-zinc-200/80 hover:bg-zinc-50">
+          <span>👗 Outfits &amp; Shopping</span>
+          <span id="count-outfits" class="px-1.5 py-0.5 text-[11px] rounded-full bg-zinc-100 text-zinc-600">0</span>
+        </button>
+        <button onclick="setCategoryFilter('home')" id="tab-home" class="cat-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer bg-white text-zinc-600 border border-zinc-200/80 hover:bg-zinc-50">
+          <span>🏡 Home &amp; Decor</span>
+          <span id="count-home" class="px-1.5 py-0.5 text-[11px] rounded-full bg-zinc-100 text-zinc-600">0</span>
+        </button>
+        <button onclick="setCategoryFilter('study')" id="tab-study" class="cat-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer bg-white text-zinc-600 border border-zinc-200/80 hover:bg-zinc-50">
+          <span>📚 Study &amp; Ideas</span>
+          <span id="count-study" class="px-1.5 py-0.5 text-[11px] rounded-full bg-zinc-100 text-zinc-600">0</span>
+        </button>
+        <button onclick="setCategoryFilter('finances')" id="tab-finances" class="cat-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer bg-white text-zinc-600 border border-zinc-200/80 hover:bg-zinc-50">
+          <span>💸 Finances</span>
+          <span id="count-finances" class="px-1.5 py-0.5 text-[11px] rounded-full bg-zinc-100 text-zinc-600">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7">
+
+    <!-- Secondary Utility Toolbar (Showing count, Needs Info filter, Surprise Me, Sort) -->
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2.5 text-xs text-zinc-500">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span>Showing <strong id="visibleCountLabel" class="text-zinc-900">292</strong> reels</span>
+        <button
+          id="needsInfoBtn"
+          onclick="toggleNeedsInfoFilter()"
+          class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-200 bg-amber-50/80 text-amber-900 hover:bg-amber-100 font-medium transition cursor-pointer"
+          title="Filter reels that have placeholder descriptions or missing travel locations"
+        >
+          <i data-lucide="sparkles" class="w-3 h-3 text-amber-600"></i>
+          <span>Needs Info (<span id="needsInfoCount">0</span>)</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button
+          onclick="pickRandomReel()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 font-medium transition shadow-2xs cursor-pointer"
+          title="Pick a random reel from the current view"
+        >
+          <i data-lucide="shuffle" class="w-3.5 h-3.5 text-zinc-500"></i>
+          <span>Surprise Me</span>
+        </button>
+
+        <div class="inline-flex items-center gap-1.5 bg-white border border-zinc-200 rounded-xl px-2.5 py-1.5 shadow-2xs">
+          <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-zinc-400"></i>
+          <select id="sortSelect" onchange="handleSortChange(this.value)" aria-label="Sort reels" class="bg-transparent text-zinc-700 font-medium focus:outline-none cursor-pointer">
+            <option value="default">Default Order</option>
+            <option value="newest">Newest / Last Added</option>
+            <option value="title-asc">Title (A → Z)</option>
+            <option value="title-desc">Title (Z → A)</option>
+            <option value="location-asc">Location (A → Z)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Location Filter Banner -->
+    <div id="activeLocationFilterBar" class="hidden mb-5 flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-emerald-900">
+      <div class="flex items-center gap-2">
+        <i data-lucide="map-pin" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+        <span>Showing saved reels matching location: <strong id="activeLocationLabel"></strong> (<span id="activeLocationMatchCount">0</span>)</span>
+      </div>
+      <button onclick="clearLocationFilter()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        <span>Clear location filter</span>
+      </button>
+    </div>
+
+    <!-- Cards Grid -->
+    <div id="reelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <!-- Cards injected here via JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-dashed border-zinc-300">
+      <div class="w-12 h-12 rounded-2xl bg-zinc-100 text-zinc-500 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="inbox" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-semibold text-zinc-900">No saved reels match this view</h3>
+      <p class="text-sm text-zinc-500 mt-1 max-w-md mx-auto">Try clearing your filters, adding a new reel, or importing a JSON backup.</p>
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+        <button onclick="resetAllFilters()" class="px-4 py-2 rounded-xl border border-zinc-200 text-xs sm:text-sm font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer">
+          Reset Filters
+        </button>
+        <button onclick="openAddModal()" class="px-4 py-2 rounded-xl bg-zinc-900 text-white text-xs sm:text-sm font-medium hover:bg-zinc-800 cursor-pointer">
+          + Add Reel
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating Bulk Action Bar (Shown when Select Mode is Active) -->
+  <div id="bulkActionBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-4xl bg-zinc-900 text-white rounded-2xl shadow-2xl border border-zinc-700/90 px-4 py-3">
+    <div class="flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-500/30">
+          <span id="selectedCountBadge">0</span> selected
+        </span>
+        <button onclick="selectAllVisible()" class="text-xs font-medium text-zinc-300 hover:text-white underline cursor-pointer">
+          Select all visible
+        </button>
+        <button onclick="clearSelection()" class="text-xs font-medium text-zinc-400 hover:text-white cursor-pointer">
+          Clear
+        </button>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-2">
+        <!-- Bulk Move Category -->
+        <select
+          id="bulkCategorySelect"
+          onchange="bulkChangeCategory(this.value)"
+          aria-label="Move selected to category"
+          class="px-2.5 py-1.5 rounded-xl bg-zinc-800 border border-zinc-700 text-xs font-medium text-white focus:outline-none cursor-pointer"
+        >
+          <option value="">Move to Category…</option>
+          <option value="travel">✈️ Trips &amp; Stays</option>
+          <option value="outfits">👗 Outfits &amp; Shopping</option>
+          <option value="home">🏡 Home &amp; Decor</option>
+          <option value="study">📚 Study &amp; Ideas</option>
+          <option value="finances">💸 Finances</option>
+        </select>
+
+        <button onclick="bulkSetShared(true)" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 text-xs font-semibold transition cursor-pointer">
+          🤝 Share
+        </button>
+
+        <button onclick="bulkSetShared(false)" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-xs font-semibold transition cursor-pointer">
+          🔒 Personal
+        </button>
+
+        <button onclick="bulkDeleteSelected()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition cursor-pointer">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Delete</span>
+        </button>
+
+        <button onclick="toggleSelectMode()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 cursor-pointer" title="Exit Select Mode">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimalist Footer -->
+  <footer class="border-t border-zinc-200/70 bg-white/60 py-4 px-4 sm:px-6 text-center text-xs text-zinc-400">
+    Saved locally in your browser (<code class="text-zinc-500">saved_reels_hub_v12</code>). Use <strong>Import / Export</strong> to download a standalone HTML file, JSON backup, or Markdown doc.
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: ADD / EDIT REEL MODAL                            -->
+  <!-- ========================================================= -->
+  <div id="reelModal" class="hidden fixed inset-0 z-50 bg-zinc-900/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-xl w-full max-w-lg overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-zinc-100 flex items-center justify-between">
+        <h2 id="modalTitle" class="text-base sm:text-lg font-bold text-zinc-900">Save New Reel</h2>
+        <button onclick="closeAddModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="reelForm" onsubmit="saveReelForm(event)" class="p-5 space-y-4">
+        <input type="hidden" id="editReelId" value="" />
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Instagram Reel / Post URL *</label>
+          <input
+            type="url"
+            id="reelUrl"
+            required
+            oninput="checkDuplicateUrl(this.value)"
+            placeholder="https://www.instagram.com/reel/..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400"
+          />
+          <div id="duplicateUrlWarning" class="hidden mt-1.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2">
+            <span>Already saved as: <strong id="duplicateUrlTitle"></strong></span>
+            <button type="button" id="editDuplicateBtn" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-semibold hover:bg-amber-700 shrink-0 cursor-pointer">
+              Edit Existing
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Short Title *</label>
+          <input
+            type="text"
+            id="reelTitle"
+            required
+            placeholder="e.g., Riverside Huts in Namsai"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-700 mb-1">Category *</label>
+            <select
+              id="reelCategory"
+              onchange="toggleDynamicFormFields()"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400"
+            >
+              <option value="travel">✈️ Trips &amp; Stays</option>
+              <option value="outfits">👗 Outfits &amp; Shopping</option>
+              <option value="home">🏡 Home &amp; Decor</option>
+              <option value="study">📚 Study &amp; Ideas</option>
+              <option value="finances">💸 Finances</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-zinc-700 mb-1">Collection Type</label>
+            <div class="grid grid-cols-2 p-1 rounded-xl bg-zinc-100 border border-zinc-200/70">
+              <button type="button" id="formVisPersonal" onclick="setFormVisibility(false)" class="py-1.5 rounded-lg text-xs font-medium bg-white text-zinc-900 shadow-2xs transition cursor-pointer">
+                Personal 🔒
+              </button>
+              <button type="button" id="formVisShared" onclick="setFormVisibility(true)" class="py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-900 transition cursor-pointer">
+                Shared 🤝
+              </button>
+            </div>
+            <input type="hidden" id="reelIsShared" value="false" />
+          </div>
+        </div>
+
+        <div id="fieldLocationGroup">
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Destination / City &amp; State</label>
+          <input
+            type="text"
+            id="reelLocation"
+            list="existingLocationsList"
+            placeholder="e.g., Munnar, Kerala or Goa"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400"
+          />
+          <datalist id="existingLocationsList"></datalist>
+        </div>
+
+        <div id="fieldBuyLinkGroup" class="hidden">
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Where to Buy / Store or Brand</label>
+          <input
+            type="text"
+            id="reelBuyLink"
+            placeholder="e.g., Myntra, Amazon, or https://..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Minimal 1-Line Summary *</label>
+          <textarea
+            id="reelDesc"
+            rows="2"
+            required
+            placeholder="Key detail, budget, or takeaway..."
+            class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400"
+          ></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-zinc-100">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl border border-zinc-200 text-xs sm:text-sm font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-zinc-900 text-white text-xs sm:text-sm font-medium hover:bg-zinc-800 cursor-pointer">
+            Save Reel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: IMPORT JSON BATCH & EXPORT HUB                   -->
+  <!-- ========================================================= -->
+  <div id="importExportModal" class="hidden fixed inset-0 z-50 bg-zinc-900/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-xl w-full max-w-xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-zinc-100 flex items-center justify-between">
+        <h2 class="text-base sm:text-lg font-bold text-zinc-900">Import Batch / Export Hub</h2>
+        <button onclick="closeImportExportModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500">Export Your Hub</h3>
+          <p class="text-xs text-zinc-600 mt-1">Download an updated standalone HTML file with all your current reels baked in, or export a JSON/Markdown backup.</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button onclick="downloadUpdatedHtmlFile()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer shadow-2xs">
+              <i data-lucide="file-code" class="w-3.5 h-3.5"></i>
+              <span>Download Updated index.html</span>
+            </button>
+            <button onclick="downloadJsonBackup()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-zinc-200 hover:bg-zinc-100 text-xs font-semibold text-zinc-800 cursor-pointer">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Download .json Backup</span>
+            </button>
+            <button onclick="downloadMarkdownDoc()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold cursor-pointer">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span>Export Markdown (.md)</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500">Import JSON File or Paste Batch</label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold cursor-pointer transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Upload .json File</span>
+              <input type="file" id="jsonFileUpload" accept=".json,application/json" onchange="handleJsonFileUpload(event)" class="hidden" />
+            </label>
+          </div>
+          <textarea
+            id="importJsonInput"
+            rows="5"
+            placeholder='Paste JSON array [ { "title": "...", "category": "travel", "url": "...", ... } ] or upload a .json file above'
+            class="w-full p-3 rounded-xl border border-zinc-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400"
+          ></textarea>
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+            <button type="button" onclick="resetToOriginalAll()" class="text-xs text-zinc-500 hover:text-zinc-900 underline cursor-pointer">
+              Restore default 292 reels
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="processBulkImport(false)" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 cursor-pointer">
+                Append Batch (Skip Dupes)
+              </button>
+              <button type="button" onclick="processBulkImport(true)" class="px-3.5 py-2 rounded-xl border border-zinc-200 text-zinc-700 text-xs font-semibold hover:bg-zinc-50 cursor-pointer">
+                Replace All
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: GITHUB CLOUD SYNC MODAL                          -->
+  <!-- ========================================================= -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-zinc-900/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-xl w-full max-w-lg overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-zinc-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cloud" class="w-5 h-5 text-emerald-600"></i>
+          <h2 class="text-base sm:text-lg font-bold text-zinc-900">Auto-Sync Across Devices</h2>
+        </div>
+        <button onclick="closeSyncModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveSyncSettings(event)" class="p-5 space-y-4">
+        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-xs text-emerald-950 space-y-1">
+          <p class="font-semibold">How this works:</p>
+          <p>Every time you add, edit, delete, or toggle Shared on any device, this page automatically updates <code class="bg-white px-1 rounded">reels.json</code> inside your GitHub repo so all your devices stay synced.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-700 mb-1">GitHub Username</label>
+            <input type="text" id="ghOwner" required value="KARTHIKKUCHAN" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm bg-zinc-50 focus:bg-white focus:outline-none focus:border-zinc-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-700 mb-1">Repository Name</label>
+            <input type="text" id="ghRepo" required value="saved-reels-hub" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm bg-zinc-50 focus:bg-white focus:outline-none focus:border-zinc-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">GitHub Personal Access Token</label>
+          <input
+            type="password"
+            id="ghToken"
+            placeholder="github_pat_... or ghp_..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400"
+          />
+          <p class="text-[11px] text-zinc-500 mt-1">Stored only in this browser. Leave blank if you only want read-only viewing on a device.</p>
+        </div>
+
+        <div id="syncLastStatus" class="text-xs text-zinc-500"></div>
+
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100">
+          <button type="button" onclick="pullFromGitHub(true)" class="px-3.5 py-2 rounded-xl border border-zinc-200 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer">
+            Pull Latest Now
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeSyncModal()" class="px-3.5 py-2 rounded-xl border border-zinc-200 text-xs font-medium text-zinc-600 hover:bg-zinc-50 cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-zinc-900 text-white text-xs sm:text-sm font-semibold hover:bg-zinc-800 cursor-pointer">
+              Save &amp; Sync Now
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification with Optional Undo -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-200">
+    <div class="bg-zinc-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-3 border border-zinc-700">
+      <div class="flex items-center gap-2">
+        <span id="toastIcon">✓</span>
+        <span id="toastMessage">Saved!</span>
+      </div>
+      <button id="toastUndoBtn" onclick="undoLastDelete()" class="hidden px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition cursor-pointer">
+        Undo
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CURATED 292 INSTAGRAM SAVED REELS
+    // =========================================================================
+    const STORAGE_KEY = 'saved_reels_hub_v12';
+    const SYNC_CONFIG_KEY = 'saved_reels_hub_gh_sync_v1';
+    const PREV_STORAGE_KEYS = ['saved_reels_hub_v11', 'saved_reels_hub_v10', 'saved_reels_hub_v9', 'saved_reels_hub_v8', 'saved_reels_hub_v7'];
+
+    /* INITIAL_REELS_START */
+    const INITIAL_REELS = [
+      { id: "ig-1", title: "Riverside Huts in Namsai", category: "travel", url: "https://www.instagram.com/reel/DgfTT4yhg0j/", location: "Namsai, Arunachal Pradesh", buyLink: "", shared: false, desc: "River-side thatched huts with in-water seating, Bali-like vibe." },
+      { id: "ig-2", title: "Budget Kitchen Makeover Under 5K", category: "home", url: "https://www.instagram.com/reel/DgHUZeXT0PE/", location: "", buyLink: "Amazon", shared: false, desc: "Rental-friendly kitchen organization using Amazon products under ₹5K." },
+      { id: "ig-3", title: "Journey to Bangaram Island", category: "travel", url: "https://www.instagram.com/reel/DfROXEqSYge/", location: "Bangaram Island, Lakshadweep", buyLink: "", shared: false, desc: "Multi-leg trip to remote atoll with bioluminescence sightings." },
+      { id: "ig-4", title: "Luxury Pool Villa Munnar", category: "travel", url: "https://www.instagram.com/reel/DfPnaUNsZKE/", location: "Munnar, Kerala", buyLink: "", shared: false, desc: "Private infinity pool overlooking panoramic tea plantation views." },
+      { id: "ig-5", title: "Parambikulam Tiger Reserve Trip", category: "travel", url: "https://www.instagram.com/reel/DfKRo5mhUWF/", location: "Parambikulam, Kerala", buyLink: "", shared: false, desc: "Forest reserve with elephants, deer, and bird sightings." },
+      { id: "ig-7", title: "Romantic Goa Couple Itinerary", category: "travel", url: "https://www.instagram.com/reel/Dd-qv3Uozap/", location: "Goa", buyLink: "", shared: false, desc: "Quiet beaches, sunsets, kayaking, and yachting for couples." },
+      { id: "ig-8", title: "Nine Personal Finance Rules", category: "finances", url: "https://www.instagram.com/p/Ddoa72GDtQy/", location: "", buyLink: "", shared: false, desc: "Budgeting and wealth rules with agricultural land investment angle." },
+      { id: "ig-9", title: "Beginner Investing Mistakes Explained", category: "finances", url: "https://www.instagram.com/reel/DdKAqqZToSp/", location: "", buyLink: "", shared: false, desc: "Avoid over-diversification, unclear goals, and early US investing." },
+      { id: "ig-10", title: "Chettinad Heritage Home Tour", category: "home", url: "https://www.instagram.com/reel/DdJcBjPzJ2i/", location: "", buyLink: "Thoon Homes", shared: false, desc: "White-walled heritage home with red tiles and dark wood." },
+      { id: "ig-11", title: "Five Underrated Literary Books", category: "study", url: "https://www.instagram.com/reel/DdJSsU-yiOk/", location: "", buyLink: "", shared: false, desc: "Five conversation-starting books revealing reader personality." },
+      { id: "ig-12", title: "Beachfront Stay in Gokarna", category: "travel", url: "https://www.instagram.com/reel/Dc48V5wilmG/", location: "Gokarna, Karnataka", buyLink: "", shared: false, desc: "Room with direct ocean view and open-air bathroom." },
+      { id: "ig-13", title: "Underrated Songs Part Six", category: "study", url: "https://www.instagram.com/reel/Dc0C2vxhgEC/", location: "", buyLink: "", shared: false, desc: "Three Hindi indie tracks: Rehbara, Naina, Yeh Duniya." },
+      { id: "ig-14", title: "Luxury Resort Stay Wayanad", category: "travel", url: "https://www.instagram.com/reel/DcvMEgWKro7/", location: "Wayanad, Kerala", buyLink: "", shared: false, desc: "Heritage cottages, private pools, and lush greenery." },
+      { id: "ig-15", title: "Affordable Wooden Bungalow Stay", category: "travel", url: "https://www.instagram.com/reel/DcgRIwpy_ER/", location: "Kerala", buyLink: "", shared: false, desc: "Rustic bungalow with canopy bed around ₹1.5K." },
+      { id: "ig-16", title: "Warsaw Affordable Young Travel", category: "travel", url: "https://www.instagram.com/reel/DcX565FNAIu/", location: "Warsaw, Poland", buyLink: "", shared: false, desc: "Old Town, skyline, parks, and river on budget." },
+      { id: "ig-17", title: "AI Printable Planner Side Hustle", category: "finances", url: "https://www.instagram.com/reel/DcTrYu5vYqk/", location: "", buyLink: "", shared: false, desc: "Use Claude and Replit to sell Pinterest-inspired planners." },
+      { id: "ig-18", title: "Heritage Bathtub Room Ooty", category: "travel", url: "https://www.instagram.com/reel/DcN_iF5O82p/", location: "Ooty, Tamil Nadu", buyLink: "", shared: false, desc: "Freestanding bathtub with scenic mountain window views." },
+      { id: "ig-19", title: "Udupi Mangalore Coastal Guide", category: "travel", url: "https://www.instagram.com/p/DcMNcphmPon/", location: "Udupi, Karnataka", buyLink: "", shared: false, desc: "Rivers, mangroves, temples, and heritage in coastal Karnataka." },
+      { id: "ig-20", title: "Waterfall Nature Resorts India", category: "travel", url: "https://www.instagram.com/p/DcL4cLtCjwS/", location: "Kerala", buyLink: "", shared: false, desc: "Seven resorts with waterfalls outside guest windows." },
+      { id: "ig-21", title: "Eight Lesser Known India Destinations", category: "travel", url: "https://www.instagram.com/p/DcDdSfeDeoJ/", location: "India", buyLink: "", shared: false, desc: "Hidden gems including Phuktal Gompa and Meghalaya pool." },
+      { id: "ig-22", title: "Sulawesi Alternative to Bali", category: "travel", url: "https://www.instagram.com/reel/Db7STsmITNB/", location: "Sulawesi, Indonesia", buyLink: "", shared: false, desc: "Turquoise lakes, waterfalls, and pristine underwater footage." },
+      { id: "ig-23", title: "Misty St Monica Lake", category: "travel", url: "https://www.instagram.com/reel/Db5EXWcSD00/", location: "Ooty, Tamil Nadu", buyLink: "", shared: false, desc: "Serene misty lake landscape in Ooty." },
+      { id: "ig-24", title: "Kyrgyzstan Road Trip Itinerary", category: "travel", url: "https://www.instagram.com/reel/DbkXHUnsMb8/", location: "Kyrgyzstan", buyLink: "", shared: false, desc: "Multi-day road trip planned over three months." },
+      { id: "ig-25", title: "Open Air Bathroom Varkala", category: "travel", url: "https://www.instagram.com/reel/Dbbs4AYzEb1/", location: "Varkala, Kerala", buyLink: "", shared: false, desc: "Plant-filled Airbnb bathroom with skylight bathtub." },
+      { id: "ig-27", title: "Modern Kerala Home Daylight", category: "home", url: "https://www.instagram.com/reel/DbDqaJSzFZx/", location: "", buyLink: "Satkriya", shared: false, desc: "Modern home designed around daylight and ventilation." },
+      { id: "ig-29", title: "Leela Kovalam Clifftop Resort", category: "travel", url: "https://www.instagram.com/reel/DamySumoYmr/", location: "Kovalam, Kerala", buyLink: "", shared: false, desc: "Luxury beach resort with infinity pool sunset views." },
+      { id: "ig-30", title: "Cupcake Seller Near Ooty", category: "travel", url: "https://www.instagram.com/reel/DaijvL7TXcC/", location: "Ooty, Tamil Nadu", buyLink: "", shared: false, desc: "Elderly seller's homemade cupcakes near St. Stephen's Church." },
+      { id: "ig-31", title: "Fifty Things Research Bored", category: "study", url: "https://www.instagram.com/p/DacMUvmmIw4/", location: "", buyLink: "", shared: false, desc: "Fifty research ideas across science, psychology, and culture." },
+      { id: "ig-32", title: "170km Himalayan Trek Worth", category: "travel", url: "https://www.instagram.com/reel/DaVzNcVP3PP/", location: "Himalayas, India", buyLink: "", shared: false, desc: "Solo snowy trek across dramatic Himalayan terrain." },
+      { id: "ig-33", title: "Three Water Filters Hard", category: "home", url: "https://www.instagram.com/reel/DaVLnIfq6-C/", location: "", buyLink: "WaterScience", shared: false, desc: "Tap, shower, and washing-machine filters for hard water." },
+      { id: "ig-35", title: "Four Flowering Plants Garden", category: "home", url: "https://www.instagram.com/reel/DaEZC9vTrxS/", location: "", buyLink: "", shared: false, desc: "Madhumalti, Garlic Vine, Bougainvillea, and Jacaranda showcase." },
+      { id: "ig-36", title: "Cappadocia Sunrise Scooter Ride", category: "travel", url: "https://www.instagram.com/reel/DZ794o9xLLy/", location: "Cappadocia, Turkey", buyLink: "", shared: false, desc: "Sunrise scooter ride under hot air balloons." },
+      { id: "ig-37", title: "Kuttram Purinthal Movie Recommendation", category: "study", url: "https://www.instagram.com/reel/DZ2-778T2nP/", location: "", buyLink: "", shared: false, desc: "Tamil crime-thriller recommendation with story and climax." },
+      { id: "ig-38", title: "Sri Lanka Cooking Trip", category: "travel", url: "https://www.instagram.com/reel/DZQBrKks1d1/", location: "Sri Lanka", buyLink: "", shared: false, desc: "Sinhalese cooking, Kandy, Ella, and elephant bathing." },
+      { id: "ig-39", title: "Wooden Home Mandir Transformation", category: "home", url: "https://www.instagram.com/reel/DZNOnJUztJW/", location: "", buyLink: "Bengaluru interior studio", shared: false, desc: "Before-and-after custom wooden luxury home mandir." },
+      { id: "ig-40", title: "Angala Heritage Home Bengaluru", category: "home", url: "https://www.instagram.com/reel/DZCz8kPhN3p/", location: "", buyLink: "Archpro", shared: false, desc: "130-year-old heritage pillars integrated into contemporary home." },
+      { id: "ig-41", title: "Traditional Thotti Mane Courtyard", category: "home", url: "https://www.instagram.com/reel/DYyT5N6R85R/", location: "", buyLink: "", shared: false, desc: "South Indian courtyard home with flower-petal water feature." },
+      { id: "ig-42", title: "Posterized Store Post", category: "home", url: "https://www.instagram.com/p/DYpRiKDh_w-/", location: "", buyLink: "posterized.store", shared: false, desc: "Poster product post from Posterized store." },
+      { id: "ig-43", title: "Sri Lanka South Coast Beaches", category: "travel", url: "https://www.instagram.com/reel/DYeMIaSoBm9/", location: "Sri Lanka", buyLink: "", shared: false, desc: "Beaches from Galle to Hiriketiya road-trip views." },
+      { id: "ig-44", title: "Snehitha Hills Apartments Hyderabad", category: "travel", url: "https://www.instagram.com/reel/DYUYB4HxHZg/", location: "Hyderabad, Telangana", buyLink: "", shared: false, desc: "Low-density standalone apartments near Appa Junction." },
+      { id: "ig-45", title: "Riverside Cafe Near Waterfall", category: "travel", url: "https://www.instagram.com/reel/DYPmE3ttXNc/", location: "Kerala", buyLink: "", shared: false, desc: "Outdoor cafe beside turquoise river and waterfall." },
+      { id: "ig-46", title: "Six Traditional Indian Flooring", category: "home", url: "https://www.instagram.com/p/DYFBxdajKOS/", location: "", buyLink: "", shared: false, desc: "Climate-appropriate traditional flooring materials for Indian homes." },
+      { id: "ig-47", title: "Wooden Pooja Room Build", category: "home", url: "https://www.instagram.com/reel/DX2wihkvCIP/", location: "", buyLink: "Prakara Architects", shared: false, desc: "Freestanding custom wooden pooja room construction showcase." },
+      { id: "ig-48", title: "Riverside Resort Namsai Again", category: "travel", url: "https://www.instagram.com/reel/DXjxaIoxMmK/", location: "Namsai, Arunachal Pradesh", buyLink: "", shared: false, desc: "Thatched huts over flowing river with wooden bridges." },
+      { id: "ig-49", title: "Cliff Weligama Sunset Couples", category: "travel", url: "https://www.instagram.com/reel/DW3C8DbkkX6/", location: "Weligama, Sri Lanka", buyLink: "", shared: false, desc: "Cliffside lawn dining with bean bags at sunset." },
+      { id: "ig-50", title: "Cliffside Villa in Varkala", category: "travel", url: "https://www.instagram.com/reel/DU7w66kAWk_/", location: "Varkala, Kerala", buyLink: "", shared: false, desc: "Cliffside villa with striking design details." },
+      { id: "ig-51", title: "Estate Plavu Family Stay", category: "travel", url: "https://www.instagram.com/p/DXRnkxyAe2y/", location: "Wayanad, Kerala", buyLink: "", shared: false, desc: "Romantic family stay with pool, villa, and nature." },
+      { id: "ig-52", title: "Floating Eisbach River Munich", category: "travel", url: "https://www.instagram.com/reel/DXOkGE3CDH3/", location: "Munich, Germany", buyLink: "", shared: false, desc: "Swimming and floating through Englischer Garten river." },
+      { id: "ig-53", title: "Budget Two Day Varkala", category: "travel", url: "https://www.instagram.com/reel/DXDkNwpjEik/", location: "Varkala, Kerala", buyLink: "", shared: false, desc: "Two-day Varkala costs for stay, food, spa." },
+      { id: "ig-54", title: "Kappil Beach Drone View", category: "travel", url: "https://www.instagram.com/reel/DXDk3G4kR2p/", location: "Kappil, Kerala", buyLink: "", shared: false, desc: "Sea meets backwaters in dramatic aerial footage." },
+      { id: "ig-55", title: "Hyderabad Kerala Train Routes", category: "travel", url: "https://www.instagram.com/reel/DW_p_WJAZVj/", location: "Kerala", buyLink: "", shared: false, desc: "Scenic Kerala trains from Hyderabad via Sabari Express." },
+      { id: "ig-57", title: "Eden Woods Resort Munnar", category: "travel", url: "https://www.instagram.com/reel/DW8rMEmkS67/", location: "Munnar, Kerala", buyLink: "", shared: false, desc: "Two-day peaceful stay with river, villas, pool." },
+      { id: "ig-58", title: "Affordable Plots Hyderabad Neighborhoods", category: "finances", url: "https://www.instagram.com/reel/DW4DzCXgWIj/", location: "", buyLink: "", shared: false, desc: "Best Hyderabad neighborhoods for affordable plot investment." },
+      { id: "ig-59", title: "Chettinad Carved Wooden Door", category: "home", url: "https://www.instagram.com/reel/DW4AS7glScm/", location: "", buyLink: "Chettinad wooden door frame", shared: false, desc: "Ten-foot hand-carved Raja Nilai door frame craftsmanship." },
+      { id: "ig-60", title: "Dutch Tulip Fields Dusk", category: "travel", url: "https://www.instagram.com/reel/DW2ByUiCt3X/", location: "Netherlands", buyLink: "", shared: false, desc: "White, pink, red tulips with visit timing tips." },
+      { id: "ig-61", title: "Best Months To Buy", category: "finances", url: "https://www.instagram.com/reel/DWy7NqND37v/", location: "", buyLink: "", shared: false, desc: "Best months for discounts on phones, gold, appliances." },
+      { id: "ig-63", title: "Jacaranda Bloom Munnar Tea", category: "travel", url: "https://www.instagram.com/reel/DWxlNE5EnRD/", location: "Munnar, Kerala", buyLink: "", shared: false, desc: "Purple jacaranda trees blooming over tea plantations." },
+      { id: "ig-64", title: "Rent To Wife HRA", category: "finances", url: "https://www.instagram.com/reel/DWudzWsE3K-/", location: "", buyLink: "", shared: false, desc: "Husband paying rent to wife for HRA exemption." },
+      { id: "ig-65", title: "Belkal Theertha Monsoon Village", category: "travel", url: "https://www.instagram.com/reel/DWsmXrzErw5/", location: "Belkal Theertha, Karnataka", buyLink: "", shared: false, desc: "Green fields, houses, waterfalls under monsoon skies." },
+      { id: "ig-67", title: "Wei Sawdong Waterfall Meghalaya", category: "travel", url: "https://www.instagram.com/reel/DWl7ha2kW8L/", location: "Meghalaya", buyLink: "", shared: false, desc: "Multi-tiered waterfall called unseen India." },
+      { id: "ig-69", title: "Budget Ujjain Pilgrimage Itinerary", category: "travel", url: "https://www.instagram.com/reel/DWjKDBaiCbl/", location: "Ujjain, Madhya Pradesh", buyLink: "", shared: false, desc: "Two-day Ujjain trip costing ₹1,500 to ₹2,000." },
+      { id: "ig-70", title: "Two Year House Transformation", category: "home", url: "https://www.instagram.com/reel/DWeVMGhlTyt/", location: "", buyLink: "", shared: false, desc: "Before-and-after house built over two years." },
+      { id: "ig-71", title: "Monarch Butterfly Crochet Sweater", category: "outfits", url: "https://www.instagram.com/reel/DWYtK9ADMgp/", location: "", buyLink: "Crochet creator shop", shared: false, desc: "Bold orange-black monarch butterfly crochet sweater." },
+      { id: "ig-72", title: "Kutch Salt Flats Sunrise", category: "travel", url: "https://www.instagram.com/reel/DWab_4HyPkV/", location: "Kutch, Gujarat", buyLink: "", shared: false, desc: "Colorful sunrise over salt flats after 2000km." },
+      { id: "ig-73", title: "Kerala Inland Forest Bike", category: "travel", url: "https://www.instagram.com/reel/DWWHD_NpOoD/", location: "Kerala", buyLink: "", shared: false, desc: "Smoother inland forest route versus coastal highway." },
+      { id: "ig-74", title: "Carly Floral Mini Dress", category: "outfits", url: "https://www.instagram.com/p/DWUCtwOFRTo/", location: "", buyLink: "Colombian women's boutique", shared: false, desc: "Floral mini dress in five colorways." },
+      { id: "ig-75", title: "Srilankan stay", category: "travel", url: "https://www.instagram.com/reel/DWT73PPjMbx/", location: "Sri Lanka", buyLink: "", shared: false, desc: "Saved post with no description available." },
+      { id: "ig-76", title: "Honolu Courtyard Villa Mysuru", category: "travel", url: "https://www.instagram.com/reel/DWTeEsiEh_W/", location: "Mysuru, Karnataka", buyLink: "", shared: false, desc: "Peaceful farmstay with canal-side banana-leaf meal." },
+      { id: "ig-77", title: "Kshemavana Naturopathy Day Retreat", category: "travel", url: "https://www.instagram.com/reel/DWOecWEkdYx/", location: "Bengaluru, Karnataka", buyLink: "", shared: false, desc: "Full day naturopathy treatments, diet, activities." },
+      { id: "ig-78", title: "Custom Tailor Hoi An", category: "outfits", url: "https://www.instagram.com/reel/DWJsXzKAUrF/", location: "", buyLink: "Blue Eye Custom Tailor, Hoi An", shared: false, desc: "In-store measuring and fabric selection for tailoring." },
+      { id: "ig-79", title: "Meghalaya Hidden Spots Itinerary", category: "travel", url: "https://www.instagram.com/reel/DWJVfWOETFO/", location: "Meghalaya", buyLink: "", shared: false, desc: "Five-day budget trip to Laitlum, Dawki, waterfalls." },
+      { id: "ig-80", title: "Custom Birkenstock Style Sandals", category: "outfits", url: "https://www.instagram.com/reel/DV7gVTMkpU6/", location: "", buyLink: "Handwork Leather Shop, Hoi An", shared: false, desc: "Custom sandals made in 24 hours, 600,000 VND." },
+      { id: "ig-81", title: "Monsoon Viewpoint Maharashtra Mountains", category: "travel", url: "https://www.instagram.com/reel/DV6XsmEDOlc/", location: "Maharashtra", buyLink: "", shared: false, desc: "Green valleys, waterfalls, rustic table in monsoon." },
+      { id: "ig-82", title: "Zostel Kalpa Terrace View", category: "travel", url: "https://www.instagram.com/reel/DV6JO76EZG0/", location: "Kalpa, Himachal Pradesh", buyLink: "", shared: false, desc: "Affordable ₹800 stay facing snow-capped Himalayas." },
+      { id: "ig-83", title: "Maldives Honeymoon Beach Villa", category: "travel", url: "https://www.instagram.com/reel/DV3cn8_Dvln/", location: "Maldives", buyLink: "", shared: false, desc: "Beachfront villa with deck and turquoise ocean." },
+      { id: "ig-84", title: "Aakriti Homestay Chikmagalur Pool", category: "travel", url: "https://www.instagram.com/reel/DV3PVGaz4Cf/", location: "Chikmagalur, Karnataka", buyLink: "", shared: false, desc: "Misty drive and peaceful Airbnb with pool." },
+      { id: "ig-85", title: "Lakshadweep Islands Near Kochi", category: "travel", url: "https://www.instagram.com/reel/DVx-rOikXWx/", location: "Lakshadweep", buyLink: "", shared: false, desc: "Scuba, cycling, kayaking, sunset, aerial beaches." },
+      { id: "ig-86", title: "Kumbalangi Backwaters Bioluminescence Trip", category: "travel", url: "https://www.instagram.com/reel/DVr6COdCCxF/", location: "Kumbalangi, Kerala", buyLink: "", shared: false, desc: "Lotus backwaters and night kayaking bioluminescence." },
+      { id: "ig-87", title: "Manarola Cinque Terre Views", category: "travel", url: "https://www.instagram.com/reel/DUuVDTADUGf/", location: "Manarola, Italy", buyLink: "", shared: false, desc: "Colorful cliffside houses, harbor, narrow streets." },
+      { id: "ig-88", title: "Cafe By Trip Varkala", category: "travel", url: "https://www.instagram.com/reel/DUqFfNPgY85/", location: "Varkala, Kerala", buyLink: "", shared: false, desc: "Cliffside cafe with ocean views and beach stairs." },
+      { id: "ig-89", title: "Beach Outfits Myntra Haul", category: "outfits", url: "https://www.instagram.com/reel/DUmrRzFE_q4/", location: "", buyLink: "Myntra", shared: false, desc: "Fashion haul showcasing beach outfits from Myntra." },
+      { id: "ig-90", title: "Goa Packing Essentials First", category: "travel", url: "https://www.instagram.com/reel/DUihwqqiTe5/", location: "Goa", buyLink: "", shared: false, desc: "Seven essentials for first-time Goa visitors." },
+      { id: "ig-91", title: "Premium Kanchipuram Silk Saree", category: "outfits", url: "https://www.instagram.com/reel/DUTyN6Fk_cl/", location: "", buyLink: "Kanchipuram silk saree seller", shared: false, desc: "Authentic handloom Kanchipuram silk saree with shipping." },
+      { id: "ig-92", title: "Pure Silk Kanchipuram Saree", category: "outfits", url: "https://www.instagram.com/reel/DUQBfrfkU7W/", location: "", buyLink: "Kanchipuram silk saree seller", shared: false, desc: "Pure-silk Kanchipuram saree, sold, ordering instructions." },
+      { id: "ig-93", title: "Silent Valley Near Munnar", category: "travel", url: "https://www.instagram.com/reel/DUIpdLekcpO/", location: "Munnar, Kerala", buyLink: "", shared: false, desc: "Lush landscapes, rivers, restricted access needs permission." },
+      { id: "ig-94", title: "Secluded Goa Rocky Coastline", category: "travel", url: "https://www.instagram.com/reel/DT7A-RVka02/", location: "Goa", buyLink: "", shared: false, desc: "Rocky coastline at sunset, claimed rarely seen." },
+      { id: "ig-95", title: "Private Pool Villa Varkala", category: "travel", url: "https://www.instagram.com/reel/DTfYSUJEV2j/", location: "Varkala, Kerala", buyLink: "", shared: false, desc: "Petal-filled plunge pool overlooking water." },
+      { id: "ig-96", title: "Vacay Essentials Swimwear Sets", category: "outfits", url: "https://www.instagram.com/reel/DTaZF7viFq8/", location: "", buyLink: "Beach swimwear brand", shared: false, desc: "Four swimwear sets each with matching cover-up." },
+      { id: "ig-97", title: "Kailasha Himalayan Village Resort", category: "travel", url: "https://www.instagram.com/reel/DSzxm0BknOl/", location: "Kasol, Himachal Pradesh", buyLink: "", shared: false, desc: "Wooden resort with riverside fire and gardens." },
+      { id: "ig-98", title: "MistyVille Home Munnar Airbnb", category: "travel", url: "https://www.instagram.com/reel/DSXr9z6j9fn/", location: "Munnar, Kerala", buyLink: "", shared: false, desc: "₹2300 pet-friendly Airbnb with sunrise sunset views." },
+      { id: "ig-100", title: "Chennai Adventure Activities Trio", category: "travel", url: "https://www.instagram.com/reel/DUYPJizD3_-/", location: "Chennai, Tamil Nadu", buyLink: "", shared: false, desc: "ATV rides, ice skating, and go-karting ideas." },
+      { id: "ig-101", title: "Modern China Travel Showcase", category: "travel", url: "https://www.instagram.com/reel/DUMCOKGAsJ4/", location: "China", buyLink: "", shared: false, desc: "Futuristic cafes, rain spa, malls, vertical parks." },
+      { id: "ig-102", title: "Indian Wedding Package Fifteen", category: "finances", url: "https://www.instagram.com/reel/DTu7TJWCSeq/", location: "", buyLink: "Meragi Events", shared: false, desc: "Rs 15 lakh wedding for 1400 guests detailed." },
+      { id: "ig-103", title: "Pechiparai Reservoir Boat Ride", category: "travel", url: "https://www.instagram.com/reel/DTkaMxbkj7v/", location: "Kanyakumari, Tamil Nadu", buyLink: "", shared: false, desc: "Peaceful boat ride with mountain-lake views." },
+      { id: "ig-104", title: "Uday Cafe Hyderabad Since", category: "travel", url: "https://www.instagram.com/reel/DThYcA3Enqs/", location: "Hyderabad, Telangana", buyLink: "", shared: false, desc: "Beloved Hyderabad cafe unchanged since 1963." },
+      { id: "ig-105", title: "Scorpio House Veluvana Bali", category: "travel", url: "https://www.instagram.com/reel/DTXC379AS5q/", location: "Bali, Indonesia", buyLink: "", shared: false, desc: "Bamboo villa with floor revealing plunge pool." },
+      { id: "ig-106", title: "New Zealand Big Four", category: "travel", url: "https://www.instagram.com/reel/DTM3f6EjzbI/", location: "New Zealand", buyLink: "", shared: false, desc: "Waitomo, Milford Sound, Cathedral Cove, Mount Cook." },
+      { id: "ig-107", title: "Bali Jungle ATV Couple", category: "travel", url: "https://www.instagram.com/reel/DTKW3hsgnOV/", location: "Bali, Indonesia", buyLink: "", shared: false, desc: "Couple riding red ATVs through muddy jungle." },
+      { id: "ig-108", title: "Stylish Corset Kurtis Offer", category: "outfits", url: "https://www.instagram.com/p/DSr_S4_DExK/", location: "", buyLink: "Corset kurtis shop, partial COD", shared: false, desc: "Corset kurtis Rs 499, any 2 for Rs 899." },
+      { id: "ig-109", title: "Waipu Caves Glowworm Stargaze", category: "travel", url: "https://www.instagram.com/reel/DSrNxz8j-Yd/", location: "Waipu, New Zealand", buyLink: "", shared: false, desc: "Cave ceiling lit by thousands of glowworms." },
+      { id: "ig-110", title: "Remote Himalayan Locations Jammu", category: "travel", url: "https://www.instagram.com/reel/DSk-yX6E_yI/", location: "Jammu and Kashmir", buyLink: "", shared: false, desc: "Warwan Valley, Margan Top, Chor Nag Lake." },
+      { id: "ig-111", title: "Croatia Two Week Cycling", category: "travel", url: "https://www.instagram.com/reel/DSaFPH5CBvp/", location: "Croatia", buyLink: "", shared: false, desc: "Natural and historic sights on two-week cycling." },
+      { id: "ig-112", title: "Flipkart Finds Everyday Wear", category: "outfits", url: "https://www.instagram.com/reel/DSU13GLjEJ6/", location: "", buyLink: "Flipkart", shared: false, desc: "Try-on haul of three casual everyday outfits." },
+      { id: "ig-114", title: "Colour Coordinated Saree Looks", category: "outfits", url: "https://www.instagram.com/p/DSRwXD4EVd1/", location: "", buyLink: "", shared: false, desc: "Modern Indian fashion styling with coordinated saree looks." },
+      { id: "ig-115", title: "Anini Aeyo Valley Trek", category: "travel", url: "https://www.instagram.com/reel/DSMN02WkgJf/", location: "Anini, Arunachal Pradesh", buyLink: "", shared: false, desc: "Offbeat 7-day trek with turquoise lake, waterfalls." },
+      { id: "ig-116", title: "Radhanagar Beach Havelock Island", category: "travel", url: "https://www.instagram.com/reel/DSIMM6pEhfU/", location: "Havelock Island, Andaman", buyLink: "", shared: false, desc: "Shallow turquoise water, walk 500m waist-deep." },
+      { id: "ig-117", title: "Krem Chympe Hidden Adventure", category: "travel", url: "https://www.instagram.com/reel/DSFvKifEt8o/", location: "Meghalaya", buyLink: "", shared: false, desc: "Hidden awe-inspiring adventure in Meghalaya." },
+      { id: "ig-118", title: "Ten Day Seychelles Sailing", category: "travel", url: "https://www.instagram.com/reel/DSEuKTTk5pJ/", location: "Seychelles", buyLink: "", shared: false, desc: "Sailing Mahe, Praslin, La Digue in ten days." },
+      { id: "ig-119", title: "EV Charging Station Business", category: "finances", url: "https://www.instagram.com/reel/DSCv4kHiRLf/", location: "", buyLink: "", shared: false, desc: "Low-investment EV charging pitched as profitable business." },
+      { id: "ig-120", title: "Varkala Airbnb Balcony Sea", category: "travel", url: "https://www.instagram.com/reel/DSCGdIFDG3t/", location: "Varkala, Kerala", buyLink: "", shared: false, desc: "Airbnb balcony view of Arabian Sea." },
+      { id: "ig-121", title: "Munsyari Travel Meme Photos", category: "travel", url: "https://www.instagram.com/p/DR9n71gEuRW/", location: "Munsyari, Uttarakhand", buyLink: "", shared: false, desc: "Meme plus Himalayan landscapes, waterfalls, snow peaks." },
+      { id: "ig-122", title: "Ikoma Amusement Ride Dusk", category: "travel", url: "https://www.instagram.com/reel/DR7P2FGiDGO/", location: "Ikoma, Japan", buyLink: "", shared: false, desc: "High-altitude ride at dusk with sunset city lights." },
+      { id: "ig-123", title: "Saree Contrasting Blouse Combos", category: "outfits", url: "https://www.instagram.com/p/DRzkU4BEtn4/", location: "", buyLink: "", shared: false, desc: "Seven saree looks with contrasting blouse color combos." },
+      { id: "ig-124", title: "Pre Order Floral Dresses", category: "outfits", url: "https://www.instagram.com/p/DRmQRiDiWjG/", location: "", buyLink: "Floral dresses, DM to order", shared: false, desc: "Pre-order floral dresses for Bangladeshi customers." },
+      { id: "ig-125", title: "Muktinath Temple Nepal Moksha", category: "travel", url: "https://www.instagram.com/reel/DQy68DrgUiO/", location: "Muktinath, Nepal", buyLink: "", shared: false, desc: "108 sacred spouts and kunds grant moksha belief." },
+      { id: "ig-126", title: "Lesser Known Fashion Labels", category: "outfits", url: "https://www.instagram.com/reel/DQrfvEiCVWl/", location: "", buyLink: "Indie fashion labels", shared: false, desc: "Stylish indie labels as fast-fashion alternatives." },
+      { id: "ig-127", title: "Dream Telugu Girl House", category: "home", url: "https://www.instagram.com/reel/DQeUPjIDTWa/", location: "", buyLink: "", shared: false, desc: "Traditional Telugu homes with courtyards, wood, brass." },
+      { id: "ig-128", title: "Rose Bunch Flared Dress", category: "outfits", url: "https://www.instagram.com/p/DQJjrv3jIBR/", location: "", buyLink: "www.DiamondLady.in", shared: false, desc: "Rose bunch flared dress at discounted launch price." },
+      { id: "ig-129", title: "Banaras Traditional Photoshoot Attire", category: "outfits", url: "https://www.instagram.com/reel/DP6QQjlE5Ad/", location: "", buyLink: "", shared: false, desc: "Vibrant Banaras photoshoot in traditional attire." },
+      { id: "ig-130", title: "Indian Brands Versus Zara", category: "outfits", url: "https://www.instagram.com/reel/DPtPbqYjE1N/", location: "", buyLink: "Indian clothing brands", shared: false, desc: "Mirror try-on of Indian brands versus Zara, H&M." },
+      { id: "ig-131", title: "Black Shapewear Bodysuit Demo", category: "outfits", url: "https://www.instagram.com/reel/DPrXNtyD2xx/", location: "", buyLink: "Shapewear bodysuit seller", shared: false, desc: "Black bodysuit smooths bloating under dress, kurta." },
+      { id: "ig-132", title: "Traditional Outfits Story Templates", category: "outfits", url: "https://www.instagram.com/reel/DPqTFv-kVi9/", location: "", buyLink: "", shared: false, desc: "Curated traditional outfits with motivational story templates." },
+      { id: "ig-133", title: "Four Halter Neck Kurtis", category: "outfits", url: "https://www.instagram.com/reel/DPHJ0nfDRgS/", location: "", buyLink: "", shared: false, desc: "Four halter-neck kurtis worn during the week." },
+      { id: "ig-134", title: "South Indian Silks Festive", category: "outfits", url: "https://www.instagram.com/p/DPG9dXBjDuY/", location: "", buyLink: "South Indian Silks seller", shared: false, desc: "Authentic South Indian silks, Kanjivaram to cotton silk." },
+      { id: "ig-135", title: "Abu Dhabi Many Destinations", category: "travel", url: "https://www.instagram.com/reel/DN56bWCE9-q/", location: "Abu Dhabi, UAE", buyLink: "", shared: false, desc: "One destination resembling Greece, Venice, Maldives, Monaco." },
+      { id: "ig-136", title: "Short Kurtis Myntra Budget", category: "outfits", url: "https://www.instagram.com/reel/DNvDgmb4uHK/", location: "", buyLink: "Myntra", shared: false, desc: "Try-on haul of budget short kurtis from Myntra." },
+      { id: "ig-137", title: "Red Backless Maxi Dress", category: "outfits", url: "https://www.instagram.com/reel/DNOJDD4oCcx/", location: "", buyLink: "", shared: false, desc: "Form-fitting red backless maxi dress modeled." },
+      { id: "ig-138", title: "Yulla Kanda Trek Guide", category: "travel", url: "https://www.instagram.com/reel/DQoOKXfj6Jh/", location: "Yulla Kanda, Himachal Pradesh", buyLink: "", shared: false, desc: "Budget guide to high-altitude Krishna temple trek." },
+      { id: "ig-139", title: "Lesser Known Sacred Sites", category: "travel", url: "https://www.instagram.com/reel/DQmFMbXEpMy/", location: "India", buyLink: "", shared: false, desc: "Sacred sites blending natural beauty and eerie folklore." },
+      { id: "ig-140", title: "Delete Digital Footprint Tutorial", category: "study", url: "https://www.instagram.com/p/DQg9DrLEai_/", location: "", buyLink: "", shared: false, desc: "Delete digital footprint using Google auto-delete controls." },
+      { id: "ig-141", title: "Weekend Reading List Replace", category: "study", url: "https://www.instagram.com/p/DQg57p8iUWD/", location: "", buyLink: "", shared: false, desc: "Purposeful weekend reading list instead of doom-scrolling." },
+      { id: "ig-142", title: "Putaruru Blue Spring New", category: "travel", url: "https://www.instagram.com/reel/DQaiBfME7HQ/", location: "Putaruru, New Zealand", buyLink: "", shared: false, desc: "Exceptionally clear turquoise water at Blue Spring." },
+      { id: "ig-143", title: "Mauritius Visual Clues Tour", category: "travel", url: "https://www.instagram.com/reel/DQXTfeNE8V8/", location: "Mauritius", buyLink: "", shared: false, desc: "Seven-colored sands, volcano hike, turquoise waters." },
+      { id: "ig-145", title: "Pondicherry French Souvenir Shop", category: "travel", url: "https://www.instagram.com/reel/DQHy-JQExi-/", location: "Pondicherry", buyLink: "", shared: false, desc: "French-influenced souvenir shop with culinary tips." },
+      { id: "ig-146", title: "Pixory Custom Travel Books", category: "home", url: "https://www.instagram.com/reel/DQF35gJEldM/", location: "", buyLink: "Pixory", shared: false, desc: "Custom travel photo books for New York, Europe, Japan." },
+      { id: "ig-147", title: "Nagercoil Natural Cultural Sites", category: "travel", url: "https://www.instagram.com/reel/DP8Hu9oiJzM/", location: "Nagercoil, Tamil Nadu", buyLink: "", shared: false, desc: "Lush landscapes, waterfalls, local tourism around Nagercoil." },
+      { id: "ig-148", title: "Journey to Bangaram Island", category: "travel", url: "https://www.instagram.com/reel/DP8H2-dkpoN/", location: "Bangaram Island, Lakshadweep", buyLink: "", shared: false, desc: "Multi-leg trip ending with bioluminescent plankton night." },
+      { id: "ig-149", title: "K11 Artus Rooftop Suite", category: "travel", url: "https://www.instagram.com/reel/DP7Ad2XkqW7/", location: "Hong Kong", buyLink: "", shared: false, desc: "Luxury rooftop suite with harbour skyline views." },
+      { id: "ig-150", title: "Butterfly Beach South Goa", category: "travel", url: "https://www.instagram.com/reel/DP6bXfjAcdV/", location: "South Goa, Goa", buyLink: "", shared: false, desc: "Off-road ride and jungle trek to hidden beach." },
+      { id: "ig-151", title: "Thirumalai Nayakar Palace Madurai", category: "travel", url: "https://www.instagram.com/reel/DPyhXhxj99O/", location: "Madurai, Tamil Nadu", buyLink: "", shared: false, desc: "Grand arches and courtyards in cinematic palace tour." },
+      { id: "ig-152", title: "Coconut Lagoon Kumarakom Stay", category: "travel", url: "https://www.instagram.com/reel/DPxoa3lCYGK/", location: "Kumarakom, Kerala", buyLink: "", shared: false, desc: "Boat-only heritage stay with shikara, food, culture." },
+      { id: "ig-153", title: "Tanzanian Lodge Wildlife Deck", category: "travel", url: "https://www.instagram.com/reel/DPwbsZqDO6Y/", location: "Tanzania", buyLink: "", shared: false, desc: "Giraffes, zebras, elands visit luxury lodge deck." },
+      { id: "ig-154", title: "Venugopala Floating Temple KRS", category: "travel", url: "https://www.instagram.com/reel/DPnK2gAEmkx/", location: "Karnataka", buyLink: "", shared: false, desc: "Hoysala temple surrounded by KRS backwaters." },
+      { id: "ig-155", title: "Flash AI Price Comparison", category: "finances", url: "https://www.instagram.com/reel/DPbC4LZD8oS/", location: "", buyLink: "Flash AI, Puma", shared: false, desc: "Compare prices across Indian e-commerce sites, save money." },
+      { id: "ig-156", title: "BRRRR Airbnb Portfolio Scaling", category: "finances", url: "https://www.instagram.com/p/DPUUAR_jHc1/", location: "", buyLink: "", shared: false, desc: "BRRRR method scaled one Airbnb to multi-property portfolio." },
+      { id: "ig-157", title: "Travel Thirty Countries Broke", category: "travel", url: "https://www.instagram.com/p/DPTzwesDGXi/", location: "", buyLink: "", shared: false, desc: "Visited 30+ countries by 25 using housesitting, BlaBlaCar." },
+      { id: "ig-158", title: "Eiffel Tower Pink October", category: "travel", url: "https://www.instagram.com/reel/DPRJptaDC0I/", location: "Paris, France", buyLink: "", shared: false, desc: "Eiffel Tower lit pink-purple for Pink October." },
+      { id: "ig-159", title: "Aoraki Dark Sky Reserve", category: "travel", url: "https://www.instagram.com/reel/DO79ku-kQdi/", location: "Aoraki Mackenzie, New Zealand", buyLink: "", shared: false, desc: "One of darkest places on earth, stargazing." },
+      { id: "ig-160", title: "Digaru Eco Resort Arunachal", category: "travel", url: "https://www.instagram.com/p/DO0W0eCEovT/", location: "Arunachal Pradesh", buyLink: "", shared: false, desc: "Stream-side cottage dining, simple peaceful dates." },
+      { id: "ig-161", title: "Six Stunning China Destinations", category: "travel", url: "https://www.instagram.com/reel/DOrjyE3Ei1l/", location: "China", buyLink: "", shared: false, desc: "Six stunning Chinese destinations day and night." },
+      { id: "ig-162", title: "Pink Beach Komodo Island", category: "travel", url: "https://www.instagram.com/reel/DObifKBgkkJ/", location: "Komodo Island, Indonesia", buyLink: "", shared: false, desc: "Rare rose-colored shoreline near Bali." },
+      { id: "ig-163", title: "Tumpak Sewu Waterfall Indonesia", category: "travel", url: "https://www.instagram.com/reel/DOFKVIXgan6/", location: "Indonesia", buyLink: "", shared: false, desc: "Massive waterfall revealed from rocky riverbed." },
+      { id: "ig-164", title: "Sparadise Spa Ho Chi", category: "travel", url: "https://www.instagram.com/reel/DNx1vRP3laZ/", location: "Ho Chi Minh City, Vietnam", buyLink: "", shared: false, desc: "Onsen, hot stone massage, scrub, themed bathhouses." },
+      { id: "ig-165", title: "Udupi Beaches Attractions Guide", category: "travel", url: "https://www.instagram.com/reel/DNu_hSPYjV0/", location: "Udupi, Karnataka", buyLink: "", shared: false, desc: "Delta, Kapu, Padukere, Kodi beaches plus temples." },
+      { id: "ig-166", title: "Mountain Top Luxury Hotel", category: "travel", url: "https://www.instagram.com/reel/DNTLz9-sOYk/", location: "Italy", buyLink: "", shared: false, desc: "Mountain-top luxury hotel with infinity pool." },
+      { id: "ig-167", title: "Triyuginarayan Temple Wedding Film", category: "travel", url: "https://www.instagram.com/reel/DNOEA4USXhH/", location: "Uttarakhand", buyLink: "", shared: false, desc: "Hindu wedding at Shiva-Parvati sacred union site." },
+      { id: "ig-168", title: "Star Lodge Cliff Peru", category: "travel", url: "https://www.instagram.com/reel/DNM5h47sV0k/", location: "Peru", buyLink: "", shared: false, desc: "Luxury pod hotel bolted to sheer cliff." },
+      { id: "ig-169", title: "Lefkada Cliffside Cafe Greece", category: "travel", url: "https://www.instagram.com/reel/DMzniDvNizb/", location: "Lefkada, Greece", buyLink: "", shared: false, desc: "Outdoor cliffside cafe with dramatic views." },
+      { id: "ig-171", title: "Ten Offbeat Darjeeling Locations", category: "travel", url: "https://www.instagram.com/reel/DMu740-Tddm/", location: "Darjeeling, West Bengal", buyLink: "", shared: false, desc: "Ten scenic offbeat locations around Darjeeling." },
+      { id: "ig-172", title: "Elephant Junction Thekkady Splash", category: "travel", url: "https://www.instagram.com/reel/DKtOoyNSWVg/", location: "Thekkady, Kerala", buyLink: "", shared: false, desc: "Elephant showers tourists with water, joyful splash." },
+      { id: "ig-173", title: "Cherrapunji MTDC Bus Tour", category: "travel", url: "https://www.instagram.com/reel/DJviAqBhekR/", location: "Cherrapunji, Meghalaya", buyLink: "", shared: false, desc: "One-day government bus tour for Rs 600." },
+      { id: "ig-174", title: "Traditional Indian Apartment Tour", category: "home", url: "https://www.instagram.com/reel/DJghNL8y0du/", location: "", buyLink: "", shared: false, desc: "Wood furniture, brass, Pichwai art, greenery apartment." },
+      { id: "ig-175", title: "Mongoland Rainbow Slide Da", category: "travel", url: "https://www.instagram.com/reel/DJMKisgSuMY/", location: "Da Lat, Vietnam", buyLink: "", shared: false, desc: "Joyful POV ride down giant rainbow slide." },
+      { id: "ig-177", title: "Three Day Munnar Itinerary", category: "travel", url: "https://www.instagram.com/reel/DNAJtCvo4H8/", location: "Munnar, Kerala", buyLink: "", shared: false, desc: "Tea plantations, food, culture, Kolukkumalai sunrise." },
+      { id: "ig-178", title: "Kadamakkudy Backwaters Drone View", category: "travel", url: "https://www.instagram.com/reel/DM_o1C1TJUm/", location: "Kadamakkudy, Kerala", buyLink: "", shared: false, desc: "Aerial roads over backwaters and paddy fields." },
+      { id: "ig-179", title: "Itoya Ginza Stationery Paradise", category: "home", url: "https://www.instagram.com/reel/DMwfbXvvR3O/", location: "", buyLink: "Itoya Ginza", shared: false, desc: "Museum-like stationery paradise in Tokyo, worth splurge." },
+      { id: "ig-180", title: "Atauro Island Affordable Luxury", category: "travel", url: "https://www.instagram.com/reel/DMutclgvEeY/", location: "Atauro Island, Timor-Leste", buyLink: "", shared: false, desc: "Affordable luxury getaway, cost debated by viewers." },
+      { id: "ig-182", title: "Sunset Valley Resort Vagamon", category: "travel", url: "https://www.instagram.com/reel/DMcKbcQM7k1/", location: "Vagamon, Kerala", buyLink: "", shared: false, desc: "Secluded bamboo cottage, private waterfall, mountain views." },
+      { id: "ig-183", title: "Labuan Bajo Couples Destination", category: "travel", url: "https://www.instagram.com/p/DMATW88yfIi/", location: "Labuan Bajo, Indonesia", buyLink: "", shared: false, desc: "Overwater villas, waterfalls, pink beaches, Komodo dragons." },
+      { id: "ig-184", title: "Hamta Pass Chandratal Trek", category: "travel", url: "https://www.instagram.com/reel/DL7LevZJRx7/", location: "Himachal Pradesh", buyLink: "", shared: false, desc: "Solo trek through mountains, meadows, snow, lakes." },
+      { id: "ig-185", title: "Laos", category: "travel", url: "https://www.instagram.com/reel/DLua50nyLBl/", location: "Laos", buyLink: "", shared: false, desc: "Saved post with no description available." },
+      { id: "ig-186", title: "Cash To Gold Method", category: "finances", url: "https://www.instagram.com/reel/DLrzuAqpqrX/", location: "", buyLink: "", shared: false, desc: "Converting cash to gold then taxable white money." },
+      { id: "ig-187", title: "Three Magical Indian Resorts", category: "travel", url: "https://www.instagram.com/reel/DLplol4P0yM/", location: "India", buyLink: "", shared: false, desc: "Three resorts debated for cost, hype, authenticity." },
+      { id: "ig-188", title: "Super Versus Carpet Area", category: "home", url: "https://www.instagram.com/reel/DLokzTqJU5e/", location: "", buyLink: "", shared: false, desc: "Comedic skit on super built-up versus carpet area." },
+      { id: "ig-189", title: "Six Scenic Indian Destinations", category: "travel", url: "https://www.instagram.com/reel/DLhb1XpS-RH/", location: "India", buyLink: "", shared: false, desc: "Dhanushkodi, Ladakh, Varanasi, Kerala, Spiti, Zanskar." },
+      { id: "ig-190", title: "Amalfi Coast Vespa Sunset", category: "travel", url: "https://www.instagram.com/reel/DLT3sCiq-3a/", location: "Amalfi Coast, Italy", buyLink: "", shared: false, desc: "Riding red Vespa along coast at golden hour." },
+      { id: "ig-191", title: "Eight Himalayan Treks Twenties", category: "travel", url: "https://www.instagram.com/p/DLR-k2IvPA1/", location: "Himalayas, India", buyLink: "", shared: false, desc: "Eight treks with duration and difficulty for twenties." },
+      { id: "ig-192", title: "Secret Hotel View Bali", category: "travel", url: "https://www.instagram.com/reel/DLMGX5gsksE/", location: "Bali, Indonesia", buyLink: "", shared: false, desc: "Dramatic secret hotel view, cliffside setting." },
+      { id: "ig-193", title: "Kolkata Darjeeling Day Zero", category: "travel", url: "https://www.instagram.com/reel/DLJqdoVJiKE/", location: "Darjeeling, West Bengal", buyLink: "", shared: false, desc: "Overnight bus, food stops, mountain views, hotel." },
+      { id: "ig-194", title: "Blue Bella Resort Glamping", category: "travel", url: "https://www.instagram.com/reel/DLHGzbeTKF_/", location: "Pune, Maharashtra", buyLink: "", shared: false, desc: "Riverside glamping tents beside monsoon waterfall." },
+      { id: "ig-195", title: "Smart Timer Dorado Hobtop", category: "home", url: "https://www.instagram.com/reel/DK11c5-ziIW/", location: "", buyLink: "Beyond Appliances", shared: false, desc: "Gas stove with digital timer auto shut-off." },
+      { id: "ig-196", title: "Travel Hacks Apps Card", category: "travel", url: "https://www.instagram.com/reel/DKnqx4gowQH/", location: "", buyLink: "", shared: false, desc: "Skyscanner, Agoda, Couchsurfing, volunteering, Axis My Wings." },
+      { id: "ig-198", title: "Five Premium Home Systems", category: "home", url: "https://www.instagram.com/reel/DKYlIjVoDrj/", location: "", buyLink: "", shared: false, desc: "Five premium systems for new-home construction." },
+      { id: "ig-199", title: "Laos Balloon Sunrise Budget", category: "travel", url: "https://www.instagram.com/reel/DKWhF-ryZ9V/", location: "Laos", buyLink: "", shared: false, desc: "Hot-air balloon over misty mountains at sunrise." },
+      { id: "ig-200", title: "Luang Prabang Affordable UNESCO", category: "travel", url: "https://www.instagram.com/reel/DKPTWGeJ2Cf/", location: "Luang Prabang, Laos", buyLink: "", shared: false, desc: "Temples, waterfalls, river sunsets, elephant sanctuary." },
+      { id: "ig-201", title: "Bulalacao Island Philippines Romance", category: "travel", url: "https://www.instagram.com/reel/DKMwxkwxvu0/", location: "Bulalacao, Philippines", buyLink: "", shared: false, desc: "Romantic sunsets plus snorkeling WWI wreck." },
+      { id: "ig-202", title: "Transparent Kitchen Drawer Mat", category: "home", url: "https://www.instagram.com/reel/DKLqcPQPnJF/", location: "", buyLink: "", shared: false, desc: "Cheap easy-clean drawer mat alternative to newspaper." },
+      { id: "ig-203", title: "Oman Affordable Bali Alternative", category: "travel", url: "https://www.instagram.com/reel/DJnXZh-omp9/", location: "Oman", buyLink: "", shared: false, desc: "Beaches, wadis, bioluminescence, five days Rs 30000." },
+      { id: "ig-204", title: "Landour Mussoorie Hill Retreat", category: "travel", url: "https://www.instagram.com/reel/DJmm9XGzgQD/", location: "Landour, Uttarakhand", buyLink: "", shared: false, desc: "Churches, misty trails, Char Dukan, Lal Tibba." },
+      { id: "ig-205", title: "Financial Legal Document Folder", category: "finances", url: "https://www.instagram.com/reel/DJbevYPNqSR/", location: "", buyLink: "", shared: false, desc: "Organise financial-legal documents before family head dies." },
+      { id: "ig-206", title: "Kazakhstan Spring Flower Fields", category: "travel", url: "https://www.instagram.com/reel/DJWtjkgoUlA/", location: "Kazakhstan", buyLink: "", shared: false, desc: "Running through red poppies and purple blooms." },
+      { id: "ig-207", title: "Five Indian Government Apps", category: "finances", url: "https://www.instagram.com/reel/DJHedIDKqTq/", location: "", buyLink: "", shared: false, desc: "RBI Direct, mParivahan, DigiLocker, DigiYatra, AIS." },
+      { id: "ig-208", title: "Bathroom essentials", category: "home", url: "https://www.instagram.com/reel/DIwKqUnPh69/", location: "", buyLink: "", shared: false, desc: "Saved post with no description available." },
+      { id: "ig-209", title: "Five Must Try Udaipur", category: "travel", url: "https://www.instagram.com/reel/DIqtM7_oH3r/", location: "Udaipur, Rajasthan", buyLink: "", shared: false, desc: "Paneer paratha, dal baati, laal maas, tea, coffee." },
+      { id: "ig-210", title: "Five Amazon Home Products", category: "home", url: "https://www.instagram.com/reel/DH6I6pCPDZt/", location: "", buyLink: "Amazon", shared: false, desc: "Five Amazon home products on limited-time sale." },
+      { id: "ig-212", title: "Rental Friendly Room Makeover", category: "home", url: "https://www.instagram.com/reel/DHtDvEcSxoh/", location: "", buyLink: "Bathla", shared: false, desc: "One-day makeover with SPC flooring, wall panels." },
+      { id: "ig-213", title: "Sulawesi Tropical Landscapes Aerial", category: "travel", url: "https://www.instagram.com/reel/DGQG54hIezL/", location: "Sulawesi, Indonesia", buyLink: "", shared: false, desc: "Turquoise lagoons, white beaches, jungles, dolphins." },
+      { id: "ig-215", title: "Aquarium Bath Accessories Upgrade", category: "home", url: "https://www.instagram.com/reel/DENChW9yKHw/", location: "", buyLink: "Aquarium Bath Accessories", shared: false, desc: "Premium towel racks, rings, hooks, soap dispensers." },
+      { id: "ig-216", title: "Seven Scenic Indian Resorts", category: "travel", url: "https://www.instagram.com/reel/DInQfD9znll/", location: "India", buyLink: "", shared: false, desc: "Seven bucket-list resorts with sunset mountain views." },
+      { id: "ig-217", title: "Unknown Island Near Erwadi", category: "travel", url: "https://www.instagram.com/reel/DIYADuDRhsD/", location: "Erwadi, Tamil Nadu", buyLink: "", shared: false, desc: "Unknown island debate: keep secret or share." },
+      { id: "ig-218", title: "Salary Based Investment Recommendations", category: "finances", url: "https://www.instagram.com/reel/DITzv7OSVPz/", location: "", buyLink: "", shared: false, desc: "SIP, PPF, equity, gold bonds by salary level." },
+      { id: "ig-219", title: "Luxury Villa Hyderabad Tour", category: "home", url: "https://www.instagram.com/reel/DITmRACTwpq/", location: "", buyLink: "", shared: false, desc: "Large luxury villa ironically called small house." },
+      { id: "ig-220", title: "River Getaway Near Coimbatore", category: "travel", url: "https://www.instagram.com/reel/DIOc-0JTnJb/", location: "Coimbatore, Tamil Nadu", buyLink: "", shared: false, desc: "Tranquil nature-filled river day trip." },
+      { id: "ig-222", title: "Airline Stopover Programs Explained", category: "travel", url: "https://www.instagram.com/reel/DH5AeOZSEf_/", location: "", buyLink: "", shared: false, desc: "Explore second country free, watch visa hidden costs." },
+      { id: "ig-223", title: "Five Point Stock Screening", category: "finances", url: "https://www.instagram.com/reel/DHv9s-XTxXx/", location: "", buyLink: "", shared: false, desc: "Five financial ratios to screen stocks in thirty seconds." },
+      { id: "ig-225", title: "Vishnu Teertha Temple Pond", category: "travel", url: "https://www.instagram.com/reel/DHgKGPQJtgs/", location: "Kumta, Karnataka", buyLink: "", shared: false, desc: "Temple pond swimming and diving in rain." },
+      { id: "ig-226", title: "Budget Varkala Itinerary Tamil", category: "travel", url: "https://www.instagram.com/reel/DHdqbIXy2lc/", location: "Varkala, Kerala", buyLink: "", shared: false, desc: "Beaches, Jatayu, kayaking, stay totaling Rs 2370." },
+      { id: "ig-227", title: "International Travel Documents Checklist", category: "travel", url: "https://www.instagram.com/reel/DHaZ0zBpQC_/", location: "", buyLink: "", shared: false, desc: "Essential documents checklist plus driving permit warning." },
+      { id: "ig-228", title: "Nine Rajasthan Destinations Carousel", category: "travel", url: "https://www.instagram.com/p/DHKxRmRxAkn/", location: "Rajasthan", buyLink: "", shared: false, desc: "Jaipur, Jodhpur, Jaisalmer, Bikaner, Udaipur, Pushkar." },
+      { id: "ig-229", title: "British Columbia Tulip Fields", category: "travel", url: "https://www.instagram.com/reel/DHHdzJvSfvn/", location: "British Columbia, Canada", buyLink: "", shared: false, desc: "Walking vibrant tulip fields near Vancouver." },
+      { id: "ig-230", title: "Couple Shared Travel Bucket", category: "travel", url: "https://www.instagram.com/reel/DHD8HJYsvjm/", location: "", buyLink: "", shared: false, desc: "Romantic moments across iconic world destinations." },
+      { id: "ig-231", title: "Best Friend Trips Before", category: "travel", url: "https://www.instagram.com/p/DG-550oP9Js/", location: "India", buyLink: "", shared: false, desc: "Eight destinations to visit with best friend." },
+      { id: "ig-232", title: "Kashmir Great Lakes Trek", category: "travel", url: "https://www.instagram.com/reel/DG8S6vwy4-M/", location: "Kashmir", buyLink: "", shared: false, desc: "Stunning mountain footage with practical trek guide." },
+      { id: "ig-233", title: "Illustrated Map Kerala Tourism", category: "travel", url: "https://www.instagram.com/p/DG7moOJyMvG/", location: "Kerala", buyLink: "", shared: false, desc: "Munnar, Alleppey, Varkala, Wayanad with itineraries." },
+      { id: "ig-235", title: "Himajal Scale Out Conditioner", category: "home", url: "https://www.instagram.com/reel/DG5oPI3sn4j/", location: "", buyLink: "Himajal Scale Out", shared: false, desc: "Water conditioner claims zero maintenance, protects appliances." },
+      { id: "ig-236", title: "Six Mysore Weekend Destinations", category: "travel", url: "https://www.instagram.com/reel/DGj5qHvJNvQ/", location: "Mysore, Karnataka", buyLink: "", shared: false, desc: "Temples, coracle ride, bird sanctuary, dam." },
+      { id: "ig-238", title: "Ten Scenic Indian Road", category: "travel", url: "https://www.instagram.com/p/DGeuGxWTyaJ/", location: "India", buyLink: "", shared: false, desc: "Ten road trips from Leh-Manali to Kochi-Munnar." },
+      { id: "ig-242", title: "Periods When Make Money", category: "finances", url: "https://www.instagram.com/reel/DGDreeQowoE/", location: "", buyLink: "", shared: false, desc: "Vintage chart claims 2026 next buying opportunity." },
+      { id: "ig-243", title: "Six Remote Zanskar Ladakh", category: "travel", url: "https://www.instagram.com/reel/DF-d0EPvMHI/", location: "Zanskar, Ladakh", buyLink: "", shared: false, desc: "Gonbo Rangjon, Phuktal, Sani, Pensi La gems." },
+      { id: "ig-244", title: "Ten Bucket List Kerala", category: "travel", url: "https://www.instagram.com/p/DFpuFxxyJPG/", location: "Kerala", buyLink: "", shared: false, desc: "Ziplining, sunrise trek, paragliding, houseboat, culture." },
+      { id: "ig-245", title: "Japan Free Domestic Flights", category: "travel", url: "https://www.instagram.com/reel/DFnE1GYSMe8/", location: "Japan", buyLink: "", shared: false, desc: "Free domestic flights with international booking offer." },
+      { id: "ig-246", title: "Mongolian Grass Slide Experience", category: "travel", url: "https://www.instagram.com/reel/DFj8U7eCaJ0/", location: "Mongolia", buyLink: "", shared: false, desc: "Thrilling grass-slide experience sparking authenticity debate." },
+      { id: "ig-247", title: "Zero Tax Eighteen Lakh", category: "finances", url: "https://www.instagram.com/reel/DFji9BOomAc/", location: "", buyLink: "", shared: false, desc: "Satirical skit on zero tax on Rs 18 lakh." },
+      { id: "ig-249", title: "Varkala Accommodation Guide Curated", category: "travel", url: "https://www.instagram.com/reel/DFaOf28z11q/", location: "Varkala, Kerala", buyLink: "", shared: false, desc: "Hostels, budget hotels, luxury resorts in Varkala." },
+      { id: "ig-250", title: "Wedding Hotel Credit Card", category: "finances", url: "https://www.instagram.com/reel/DE9Uk18NuNg/", location: "", buyLink: "", shared: false, desc: "Rs 15 lakh wedding earns flights via Atlas card." },
+      { id: "ig-251", title: "Twelve Lakh Zero Tax", category: "finances", url: "https://www.instagram.com/reel/DE7fUcwTLgg/", location: "", buyLink: "", shared: false, desc: "Rs 12 lakh salary zero tax via deductions." },
+      { id: "ig-252", title: "Chandratal Lake Himachal Beauty", category: "travel", url: "https://www.instagram.com/reel/DEkOkmhyxYL/", location: "Himachal Pradesh", buyLink: "", shared: false, desc: "Joyful exploration of Himalayan Chandratal Lake." },
+      { id: "ig-253", title: "Three Day Varkala Itinerary", category: "travel", url: "https://www.instagram.com/reel/DECPl0QzSGK/", location: "Varkala, Kerala", buyLink: "", shared: false, desc: "Budget three-day itinerary with costs and tips." },
+      { id: "ig-254", title: "Six Flight Booking Hacks", category: "travel", url: "https://www.instagram.com/reel/DD96jRNPnl-/", location: "", buyLink: "", shared: false, desc: "Six text hacks to save money on airfare." },
+      { id: "ig-255", title: "Alleppey Kerala Trip Day", category: "travel", url: "https://www.instagram.com/reel/DCDRdS9yc8d/", location: "Alleppey, Kerala", buyLink: "", shared: false, desc: "Houseboat, beach sunset, banana-leaf lunch, stay." },
+      { id: "ig-256", title: "Top Seven Resorts India", category: "travel", url: "https://www.instagram.com/reel/DBseFEfpEht/", location: "India", buyLink: "", shared: false, desc: "Top seven resorts with best views in India." },
+      { id: "ig-262", title: "Five Hyderabad Chaat Spots", category: "travel", url: "https://www.instagram.com/reel/DB_t91qBRHd/", location: "Hyderabad, Telangana", buyLink: "", shared: false, desc: "Five chaat spots rated out of five." },
+      { id: "ig-267", title: "Movies Insane Plot Twists", category: "study", url: "https://www.instagram.com/p/DBA9tUGvsxu/", location: "", buyLink: "", shared: false, desc: "Sixteen thriller films with insane plot twists." },
+      { id: "ig-268", title: "Kashmir Snow Train Journey", category: "travel", url: "https://www.instagram.com/reel/DAzmhvisj02/", location: "Kashmir", buyLink: "", shared: false, desc: "Snow-covered Banihal-Baramulla train through winter landscapes." },
+      { id: "ig-269", title: "Hyderabad Veg Manchurian Stall", category: "travel", url: "https://www.instagram.com/reel/DAuifcsylNc/", location: "Hyderabad, Telangana", buyLink: "", shared: false, desc: "Veg Manchurian with rumali roti for Rs 40." },
+      { id: "ig-270", title: "Luxury Shower System Promo", category: "home", url: "https://www.instagram.com/reel/DAjG8_5SRuS/", location: "", buyLink: "D.K. Goel and Sons, Kajaria Tiles", shared: false, desc: "Beginner shower versus multi-mode luxury system." },
+      { id: "ig-274", title: "Nellithirtha Temple Pond Mangalore", category: "travel", url: "https://www.instagram.com/reel/DALZydCoa7L/", location: "Mangalore, Karnataka", buyLink: "", shared: false, desc: "Crystal-clear temple pond in lush forest." },
+      { id: "ig-275", title: "Low Cost Langkawi Package", category: "travel", url: "https://www.instagram.com/reel/DAEI5C0Sg_w/", location: "Langkawi, Malaysia", buyLink: "", shared: false, desc: "Cheap fuel package, affordability debated." },
+      { id: "ig-277", title: "Varanasi Budget Trip Breakdown", category: "travel", url: "https://www.instagram.com/reel/C_dlQXISUWW/", location: "Varanasi, Uttar Pradesh", buyLink: "", shared: false, desc: "Seven nights, eight days under Rs 7500." },
+      { id: "ig-278", title: "Black Theme House Mohali", category: "home", url: "https://www.instagram.com/reel/C_aO9P9ywpS/", location: "", buyLink: "", shared: false, desc: "Modern double-story black house for Rs 1.45 crore." },
+      { id: "ig-280", title: "Banglore Eateries", category: "travel", url: "https://www.instagram.com/reel/C_Nwa_LoS4L/", location: "Bangalore", buyLink: "", shared: false, desc: "Saved post with no description available." },
+      { id: "ig-288", title: "Hyderabad Food Travel Guide", category: "travel", url: "https://www.instagram.com/reel/C-t82ttyWBJ/", location: "Hyderabad, Telangana", buyLink: "", shared: false, desc: "Charminar, Niloufer chai, Haleem, biryani, chaat, sweets." },
+      { id: "ig-292", title: "Goldsmith Hallmark Value Skit", category: "finances", url: "https://www.instagram.com/reel/C-VMN_Ttqd6/", location: "", buyLink: "", shared: false, desc: "Expose 22-carat charge for 18-carat jewelry." },
+      { id: "ig-293", title: "Pondicherry Cafes Restaurants Guide", category: "travel", url: "https://www.instagram.com/reel/C-QViNpS71i/", location: "Pondicherry", buyLink: "", shared: false, desc: "Must-try cafes and restaurants in Pondicherry." },
+      { id: "ig-294", title: "Nilgiri Toy Train Tips", category: "travel", url: "https://www.instagram.com/reel/C-KM3s9KwqA/", location: "Nilgiri, Tamil Nadu", buyLink: "", shared: false, desc: "Seat choice, frequency, booking pitfalls, route highlights." },
+      { id: "ig-298", title: "Nine Lakh Zero Tax", category: "finances", url: "https://www.instagram.com/reel/C9w3sXoSpfy/", location: "", buyLink: "", shared: false, desc: "Rs 9 lakh salary zero tax via deductions." },
+      { id: "ig-300", title: "Indian Hills Hiking Montage", category: "travel", url: "https://www.instagram.com/reel/C9mkgjXvOa_/", location: "India", buyLink: "", shared: false, desc: "Fifteen-second montage of hills, waterfalls, mountain roads." },
+      { id: "ig-301", title: "Istham Kitchen Hyderabad Dishes", category: "travel", url: "https://www.instagram.com/reel/C9hpohUyn1W/", location: "Hyderabad, Telangana", buyLink: "", shared: false, desc: "Aritaku Potlam Pulav and Kodi Fry tasting." },
+      { id: "ig-304", title: "Ayodhya Ram Lalla Pass", category: "travel", url: "https://www.instagram.com/reel/C5Pp6gZJyyZ/", location: "Ayodhya, Uttar Pradesh", buyLink: "", shared: false, desc: "Free online passes, two types, booking, timing." },
+      { id: "ig-310", title: "Affordable Knitted Polo Alternatives", category: "outfits", url: "https://www.instagram.com/reel/C9FLnpMvoUM/", location: "", buyLink: "", shared: false, desc: "Five affordable Indian alternatives to Zara, H&M polos." },
+      { id: "ig-314", title: "Go Karting Bengaluru Kochi", category: "travel", url: "https://www.instagram.com/reel/C89A6n6x4yq/", location: "Kochi, Kerala", buyLink: "", shared: false, desc: "Go-karting claimed Bengaluru, actually filmed in Kochi." },
+      { id: "ig-320", title: "Fuel Credit Cards Free", category: "finances", url: "https://www.instagram.com/reel/C8rV8yLtJHR/", location: "", buyLink: "", shared: false, desc: "Fuel cards can give one month free petrol." },
+      { id: "ig-323", title: "Tamil Nadu Waterfalls Guide", category: "travel", url: "https://www.instagram.com/reel/C8oi7iWvBBK/", location: "Tamil Nadu", buyLink: "", shared: false, desc: "Top waterfalls with entry fees and hours." },
+      { id: "ig-326", title: "Meraj Bakery Low Cost", category: "travel", url: "https://www.instagram.com/reel/C8B7dj1p-cV/", location: "", buyLink: "Meraj Bakery", shared: false, desc: "Fresh low-cost bakery offerings, hygiene questioned." },
+      { id: "ig-327", title: "Munnar Monsoon Package Three", category: "travel", url: "https://www.instagram.com/reel/C8BewY0yt5q/", location: "Munnar, Kerala", buyLink: "", shared: false, desc: "Rs 3000 per person monsoon package with stay." },
+      { id: "ig-330", title: "Newton School Scholarship Deadline", category: "study", url: "https://www.instagram.com/reel/C7ocKURvb-K/", location: "", buyLink: "Newton School of Technology", shared: false, desc: "Explore scholarship and job opportunities before deadline." },
+      { id: "ig-335", title: "Eight TED Talks Meme", category: "study", url: "https://www.instagram.com/reel/C6mPNpUM0US/", location: "", buyLink: "", shared: false, desc: "Meme claims eight TED Talks replace college degree." },
+      { id: "ig-336", title: "Six Investing Spirituality Books", category: "study", url: "https://www.instagram.com/reel/C6GsRpex0TL/", location: "", buyLink: "", shared: false, desc: "Three investing plus three spirituality books recommended." },
+      { id: "ig-337", title: "Three Money Habits Twenties", category: "finances", url: "https://www.instagram.com/reel/C58Vy1XClOw/", location: "", buyLink: "", shared: false, desc: "SIP, upskilling, risk protection to build wealth." },
+      { id: "ig-339", title: "AI Comic Books Etsy", category: "finances", url: "https://www.instagram.com/reel/C5x9JjCgdSW/", location: "", buyLink: "Etsy, ChatGPT, AI Comic Factory", shared: false, desc: "Generate comic books with AI to sell." },
+      { id: "ig-341", title: "Salary Negotiation Research Rates", category: "finances", url: "https://www.instagram.com/reel/C5Vp0hVRH_0/", location: "", buyLink: "levels.fyi", shared: false, desc: "Research market rates, base ask on skills." },
+      { id: "ig-345", title: "Amazon Secret Discount Joke", category: "finances", url: "https://www.instagram.com/reel/C5BoDQgLh6D/", location: "", buyLink: "Amazon", shared: false, desc: "Joke that Amazon hides secret discount code." },
+      { id: "ig-347", title: "Video Editing Course Claim", category: "finances", url: "https://www.instagram.com/reel/Cv2DprQA5M9/", location: "", buyLink: "", shared: false, desc: "Fifteen-day course claims Rs 30k to Rs 9 lakh." },
+      { id: "ig-349", title: "Seven Otherworldly Indian Sites", category: "travel", url: "https://www.instagram.com/reel/Cvtz2GVBDfd/", location: "India", buyLink: "", shared: false, desc: "Seven lesser-known Indian sites that look otherworldly." },
+      { id: "ig-350", title: "Replace Photoshop AI Tools", category: "study", url: "https://www.instagram.com/reel/CuEsZKBJ6eM/", location: "", buyLink: "DALL·E 2, Adobe Firefly", shared: false, desc: "Replace Photoshop with free browser AI tools." },
+      { id: "ig-353", title: "Pizza Zone Unlimited Buffet", category: "travel", url: "https://www.instagram.com/reel/C5SmcPfJZXz/", location: "Hyderabad, Telangana", buyLink: "", shared: false, desc: "Unlimited pure-veg buffet, 40+ varieties, Rs 399." },
+      { id: "ig-355", title: "Volunteer Yatra Free Trips", category: "travel", url: "https://www.instagram.com/reel/C5JKwJwI6YU/", location: "India", buyLink: "", shared: false, desc: "Six free trips through volunteering, membership discount." },
+      { id: "ig-359", title: "Kodaikanal Budget Package Three", category: "travel", url: "https://www.instagram.com/reel/C4Sr92qysId/", location: "Kodaikanal, Tamil Nadu", buyLink: "", shared: false, desc: "Three-day package Rs 3500, 20+ sightseeing spots." },
+      { id: "ig-360", title: "Dharamshala Budget Trip Disputed", category: "travel", url: "https://www.instagram.com/reel/C4HTCd0IPRH/", location: "Dharamshala, Himachal Pradesh", buyLink: "", shared: false, desc: "Rs 5-6k budget claim widely disputed." },
+      { id: "ig-363", title: "Premium Sofa Buying Guide", category: "home", url: "https://www.instagram.com/reel/C32YserSqPt/", location: "", buyLink: "THE TEGH", shared: false, desc: "Wood, springs, foam, fabric, legs for durable sofa." },
+      { id: "ig-365", title: "Goa Nightlife Spots Guide", category: "travel", url: "https://www.instagram.com/reel/C29MXuuI-1m/", location: "Goa", buyLink: "", shared: false, desc: "Diaz, Curlies, Love Temple, Purple Martini nightlife." },
+      { id: "ig-366", title: "Twelve Jyotirlinga Shrines Guide", category: "travel", url: "https://www.instagram.com/reel/C2rwBOKJ3OM/", location: "India", buyLink: "", shared: false, desc: "Twelve sacred Jyotirlinga shrines with benefits, chant." },
+      { id: "ig-372", title: "India Top Fifty Experiences", category: "travel", url: "https://www.instagram.com/reel/C1UlQfePTjD/", location: "India", buyLink: "", shared: false, desc: "Snowy motorcycle reel with top 50 experiences list." },
+      { id: "ig-374", title: "Apartments Versus Independent Houses", category: "home", url: "https://www.instagram.com/reel/C1HnCoFytUM/", location: "", buyLink: "", shared: false, desc: "Compare lifestyle versus financial benefits of housing." },
+      { id: "ig-375", title: "Premium Dark Paint Colors", category: "home", url: "https://www.instagram.com/reel/C1CQbSiSC-I/", location: "", buyLink: "", shared: false, desc: "Dark paint marketed as luxury upgrade, debated." },
+      { id: "ig-377", title: "ElevenLabs Free Text Speech", category: "study", url: "https://www.instagram.com/reel/C09P6JMLD4d/", location: "", buyLink: "ElevenLabs", shared: false, desc: "Free AI text-to-speech for faceless content." },
+      { id: "ig-379", title: "Karnataka Tourism Animated Map", category: "travel", url: "https://www.instagram.com/reel/C0x-uBZiaVQ/", location: "Karnataka", buyLink: "", shared: false, desc: "Bengaluru, Hampi, Coorg, Mysuru, Gokarna, Chikkamagaluru." },
+      { id: "ig-380", title: "Banihal Srinagar Baramulla Train", category: "travel", url: "https://www.instagram.com/reel/C0tn8xbvPZj/", location: "Kashmir", buyLink: "", shared: false, desc: "Scenic train route guide for snowfall months." },
+      { id: "ig-382", title: "Seized Vehicles Auction Discount", category: "finances", url: "https://www.instagram.com/reel/C0RNPrMPzBa/", location: "", buyLink: "", shared: false, desc: "Seized vehicles claimed 80-90 percent off auction." },
+      { id: "ig-383", title: "Varanasi Signature Street Foods", category: "travel", url: "https://www.instagram.com/reel/Cz8PAFRJ_n6/", location: "Varanasi, Uttar Pradesh", buyLink: "", shared: false, desc: "Visual guide to Varanasi signature street foods." },
+      { id: "ig-384", title: "Gokarna Five Beach Trek", category: "travel", url: "https://www.instagram.com/reel/CznZKSqLcvh/", location: "Gokarna, Karnataka", buyLink: "", shared: false, desc: "Underrated five-beach trek, detailed guide coming." },
+      { id: "ig-387", title: "Five Indian Adventure Activities", category: "travel", url: "https://www.instagram.com/reel/CyvwkAPp6mq/", location: "India", buyLink: "", shared: false, desc: "Scuba, skydiving, zipline, rafting, bungee jumping." },
+      { id: "ig-389", title: "Favorite South Indian Destinations", category: "travel", url: "https://www.instagram.com/reel/CxH3Cc4sS_u/", location: "South India", buyLink: "", shared: false, desc: "Curated checklist of favorite South Indian destinations." },
+      { id: "ig-391", title: "Salaulim Dam Circular Spillway", category: "travel", url: "https://www.instagram.com/reel/Cw99eSfpCBu/", location: "South Goa, Goa", buyLink: "", shared: false, desc: "Circular spillway as scenic hidden gem." },
+      { id: "ig-392", title: "Kolukkumalai Munnar Weekend Package", category: "travel", url: "https://www.instagram.com/reel/Cw7jsazhn6E/", location: "Munnar, Kerala", buyLink: "", shared: false, desc: "Two-day package: tea, jeep, sunrise, waterfalls, zipline." },
+      { id: "ig-394", title: "Eight Adventure Destinations Thirty", category: "travel", url: "https://www.instagram.com/reel/CvT1le4tFKH/", location: "India", buyLink: "", shared: false, desc: "Explore eight adventure destinations before turning 35." },
+      { id: "ig-395", title: "Trio La Patisserie Donuts", category: "travel", url: "https://www.instagram.com/reel/CvFGSFmh4rE/", location: "Hyderabad, Telangana", buyLink: "", shared: false, desc: "Pre-order eggless donuts and banana walnut bread." },
+      { id: "ig-396", title: "19 places to visit in Karnataka", category: "travel", url: "https://www.instagram.com/reel/CvB1oX4BuaF/", location: "Karnataka", buyLink: "", shared: false, desc: "list of places" },
+      { id: "ig-397", title: "Twenty One Coorg Attractions", category: "travel", url: "https://www.instagram.com/reel/CuehiVxsio7/", location: "Coorg, Karnataka", buyLink: "", shared: false, desc: "Twenty-one Coorg attractions with timing and costs." },
+      { id: "ig-399", title: "Wildernest Nature Resort Monsoon", category: "travel", url: "https://www.instagram.com/reel/CuR2lr2gRZt/", location: "Chorla Ghats", buyLink: "", shared: false, desc: "Affordable off-beat monsoon getaway in Sahyadri." },
+      { id: "ig-400", title: "Kakolem Beach Waterfall Goa", category: "travel", url: "https://www.instagram.com/reel/CuMoTUfAQbi/", location: "South Goa, Goa", buyLink: "", shared: false, desc: "Rare cliff-side waterfall beach, careful navigation needed." },
+      { id: "ig-401", title: "Four Essential Travel Apps", category: "travel", url: "https://www.instagram.com/reel/CthEUWkREHk/", location: "", buyLink: "", shared: false, desc: "Four apps simplify booking, navigation, expense sharing." }
+    ];
+    /* INITIAL_REELS_END */
+
+    // =========================================================================
+    // 2. APPLICATION STATE & CATEGORY METADATA
+    // =========================================================================
+    let reels = [];
+    let currentCategory = 'all';
+    let currentVisibility = 'all';
+    let currentLocation = '';
+    let searchQuery = '';
+    let currentSort = 'default';
+    let onlyNeedsInfo = false;
+    let isLocationsOpen = false;
+
+    // Selection & Undo State
+    let isSelectMode = false;
+    let selectedIds = new Set();
+    let lastDeletedSnapshot = null;
+    let toastTimeoutId = null;
+
+    let syncConfig = {
+      owner: 'KARTHIKKUCHAN',
+      repo: 'saved-reels-hub',
+      token: '',
+      lastSyncedAt: ''
+    };
+
+    const CATEGORY_CONFIG = {
+      travel:   { label: 'Trips & Stays',       emoji: '✈️', badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200/80' },
+      outfits:  { label: 'Outfits & Shopping',  emoji: '👗', badgeBg: 'bg-rose-50 text-rose-700 border-rose-200/80' },
+      home:     { label: 'Home & Decor',        emoji: '🏡', badgeBg: 'bg-amber-50 text-amber-800 border-amber-200/80' },
+      study:    { label: 'Study & Ideas',       emoji: '📚', badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200/80' },
+      finances: { label: 'Finances',            emoji: '💸', badgeBg: 'bg-sky-50 text-sky-700 border-sky-200/80' }
+    };
+
+    const LOCATION_ALIASES = {
+      'bengaluru': 'Bengaluru / Bangalore',
+      'bangalore': 'Bengaluru / Bangalore',
+      'mysuru': 'Mysuru / Mysore',
+      'mysore': 'Mysuru / Mysore',
+      'chikmagalur': 'Chikmagalur',
+      'chikkamagaluru': 'Chikmagalur',
+      'south goa': 'Goa',
+      'north goa': 'Goa',
+      'goa': 'Goa',
+      'pondicherry': 'Pondicherry',
+      'puducherry': 'Pondicherry',
+      'nilgiri': 'Ooty / Nilgiris',
+      'ooty': 'Ooty / Nilgiris',
+      'jammu and kashmir': 'Kashmir & J&K',
+      'kashmir': 'Kashmir & J&K',
+      'zanskar': 'Ladakh & Zanskar',
+      'ladakh': 'Ladakh & Zanskar',
+      'himachal pradesh': 'Himachal Pradesh',
+      'arunachal pradesh': 'Arunachal Pradesh',
+      'tamil nadu': 'Tamil Nadu',
+      'uttar pradesh': 'Uttar Pradesh',
+      'madhya pradesh': 'Madhya Pradesh',
+      'west bengal': 'West Bengal',
+      'andaman': 'Andaman & Nicobar'
+    };
+
+    // =========================================================================
+    // 3. HELPERS & INITIALIZATION
+    // =========================================================================
+    function cleanInstagramUrl(rawUrl) {
+      if (!rawUrl) return '';
+      try {
+        const u = new URL(rawUrl.trim());
+        if (u.hostname.includes('instagram.com')) {
+          // Strip tracking query params like ?igsh=... while keeping clean canonical path
+          const cleanPath = u.pathname.endsWith('/') ? u.pathname : u.pathname + '/';
+          return `${u.origin}${cleanPath}`;
+        }
+        return rawUrl.trim();
+      } catch (e) {
+        return rawUrl.trim();
+      }
+    }
+
+    function needsInfoCheck(reel) {
+      const desc = (reel.desc || '').trim().toLowerCase();
+      const missingDesc = !desc || desc === 'saved post with no description available.' || desc === 'list of places';
+      const missingTravelLoc = reel.category === 'travel' && !(reel.location || '').trim();
+      return missingDesc || missingTravelLoc;
+    }
+
+    function loadSyncConfig() {
+      try {
+        const saved = localStorage.getItem(SYNC_CONFIG_KEY);
+        if (saved) syncConfig = { ...syncConfig, ...JSON.parse(saved) };
+      } catch (e) {
+        console.warn('Sync config load error', e);
+      }
+      updateSyncStatusUI();
+    }
+
+    function saveSyncConfigToStorage() {
+      localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+      updateSyncStatusUI();
+    }
+
+    function updateSyncStatusUI() {
+      const dot = document.getElementById('syncStatusDot');
+      const label = document.getElementById('syncBtnLabel');
+      const statusText = document.getElementById('syncLastStatus');
+      if (syncConfig.token) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = 'Synced';
+        if (statusText) {
+          statusText.textContent = syncConfig.lastSyncedAt
+            ? `Connected to ${syncConfig.owner}/${syncConfig.repo} • Last synced: ${syncConfig.lastSyncedAt}`
+            : `Connected to ${syncConfig.owner}/${syncConfig.repo} • Ready`;
+        }
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-zinc-300';
+        label.textContent = 'Cloud Sync';
+        if (statusText) {
+          statusText.textContent = 'No token saved yet. Add your GitHub token above to enable 2-way auto-sync.';
+        }
+      }
+    }
+
+    async function initApp() {
+      loadSyncConfig();
+
+      // Clear legacy storage keys
+      PREV_STORAGE_KEYS.forEach(k => localStorage.removeItem(k));
+
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            reels = parsed;
+          } else {
+            reels = [...INITIAL_REELS];
+            saveToStorage(false);
+          }
+        } else {
+          reels = [...INITIAL_REELS];
+          saveToStorage(false);
+        }
+      } catch (e) {
+        console.error('Failed to load reels from storage:', e);
+        reels = [...INITIAL_REELS];
+      }
+
+      renderAll();
+      await pullFromGitHub(false);
+    }
+
+    function saveToStorage(triggerCloudPush = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(reels));
+      if (triggerCloudPush && syncConfig.token) {
+        pushToGitHub();
+      }
+    }
+
+    // =========================================================================
+    // 4. GITHUB CLOUD SYNC (AUTO-READ & AUTO-WRITE reels.json)
+    // =========================================================================
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binString = '';
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binString += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binString);
+    }
+
+    function base64ToUtf8(b64) {
+      const binString = atob(b64.replace(/\s/g, ''));
+      const bytes = new Uint8Array(binString.length);
+      for (let i = 0; i < binString.length; i++) {
+        bytes[i] = binString.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function pullFromGitHub(isManual = false) {
+      const { owner, repo, token } = syncConfig;
+      if (!owner || !repo) return;
+
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/reels.json`;
+      const headers = { 'Accept': 'application/vnd.github.v3+json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      try {
+        const res = await fetch(apiUrl, { headers, cache: 'no-store' });
+        if (res.status === 404) {
+          if (token) await pushToGitHub();
+          return;
+        }
+        if (!res.ok) {
+          if (isManual) showToast('Could not pull from GitHub (check repo/token).', '⚠️');
+          return;
+        }
+        const data = await res.json();
+        if (data && data.content) {
+          const remoteReels = JSON.parse(base64ToUtf8(data.content));
+          if (Array.isArray(remoteReels) && remoteReels.length > 0) {
+            reels = remoteReels;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(reels));
+            syncConfig.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            saveSyncConfigToStorage();
+            renderAll();
+            if (isManual) showToast(`Synced ${reels.length} reels from GitHub!`, '☁️');
+          }
+        }
+      } catch (err) {
+        console.warn('GitHub pull skipped:', err);
+        if (isManual) showToast('Network error while pulling from GitHub.', '⚠️');
+      }
+    }
+
+    let pushTimeout = null;
+    function pushToGitHub() {
+      if (!syncConfig.token) return;
+      clearTimeout(pushTimeout);
+      pushTimeout = setTimeout(async () => {
+        const { owner, repo, token } = syncConfig;
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/reels.json`;
+        const headers = {
+          'Accept': 'application/vnd.github.v3+json',
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        };
+
+        try {
+          let sha = undefined;
+          const getRes = await fetch(apiUrl, { headers, cache: 'no-store' });
+          if (getRes.ok) {
+            const existing = await getRes.json();
+            sha = existing.sha;
+          }
+
+          const body = {
+            message: `Sync ${reels.length} saved reels via Saved Reels Hub`,
+            content: utf8ToBase64(JSON.stringify(reels, null, 2)),
+            ...(sha ? { sha } : {})
+          };
+
+          const putRes = await fetch(apiUrl, {
+            method: 'PUT',
+            headers,
+            body: JSON.stringify(body)
+          });
+
+          if (putRes.ok) {
+            syncConfig.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            saveSyncConfigToStorage();
+          } else {
+            showToast('Cloud sync failed. Check your GitHub token.', '⚠️');
+          }
+        } catch (err) {
+          console.error('GitHub push error:', err);
+        }
+      }, 600);
+    }
+
+    function openSyncModal() {
+      document.getElementById('ghOwner').value = syncConfig.owner || 'KARTHIKKUCHAN';
+      document.getElementById('ghRepo').value = syncConfig.repo || 'saved-reels-hub';
+      document.getElementById('ghToken').value = syncConfig.token || '';
+      updateSyncStatusUI();
+      document.getElementById('syncModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeSyncModal() {
+      document.getElementById('syncModal').classList.add('hidden');
+    }
+
+    async function saveSyncSettings(e) {
+      e.preventDefault();
+      syncConfig.owner = document.getElementById('ghOwner').value.trim();
+      syncConfig.repo = document.getElementById('ghRepo').value.trim();
+      syncConfig.token = document.getElementById('ghToken').value.trim();
+      saveSyncConfigToStorage();
+      closeSyncModal();
+
+      if (syncConfig.token) {
+        showToast('Syncing with GitHub...', '☁️');
+        await pushToGitHub();
+        showToast('Connected & synced across devices!', '✅');
+      } else {
+        showToast('Saved read-only repo settings.', 'ℹ️');
+      }
+    }
+
+    // =========================================================================
+    // 5. LOCATION TRACKER DRAWER & COUNTERS
+    // =========================================================================
+    function toggleLocationsDrawer() {
+      isLocationsOpen = !isLocationsOpen;
+      const wrapper = document.getElementById('locationCountersWrapper');
+      const chevron = document.getElementById('locationChevronIcon');
+      const btn = document.getElementById('toggleLocationsBtn');
+
+      if (isLocationsOpen) {
+        wrapper.classList.remove('hidden');
+        chevron.style.transform = 'rotate(180deg)';
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        wrapper.classList.add('hidden');
+        chevron.style.transform = 'rotate(0deg)';
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function normalizeLocationLabel(rawPart) {
+      const cleaned = rawPart.trim();
+      if (!cleaned) return '';
+      const key = cleaned.toLowerCase();
+      return LOCATION_ALIASES[key] || cleaned;
+    }
+
+    function getCanonicalTerms(locStr) {
+      if (!locStr) return [];
+      const parts = locStr.split(',').map(normalizeLocationLabel).filter(Boolean);
+      return [...new Set(parts)];
+    }
+
+    function renderLocationCounters() {
+      const counts = {};
+      reels.forEach(r => {
+        if (!r.location || !r.location.trim()) return;
+        const terms = getCanonicalTerms(r.location);
+        terms.forEach(term => {
+          if (term.toLowerCase() === 'india' || term.toLowerCase() === 'south india') return;
+          counts[term] = (counts[term] || 0) + 1;
+        });
+      });
+
+      const sortedLocations = Object.entries(counts).sort((a, b) => {
+        if (b[1] !== a[1]) return b[1] - a[1];
+        return a[0].localeCompare(b[0]);
+      });
+
+      document.getElementById('locationTotalBadge').textContent = sortedLocations.length;
+
+      // Also populate datalist for Add/Edit modal autocomplete
+      const datalist = document.getElementById('existingLocationsList');
+      if (datalist) {
+        const rawLocations = [...new Set(reels.map(r => (r.location || '').trim()).filter(Boolean))].sort();
+        datalist.innerHTML = rawLocations.map(loc => `<option value="${escapeHtml(loc)}"></option>`).join('');
+      }
+
+      const container = document.getElementById('locationCounters');
+      container.innerHTML = sortedLocations.map(([loc, count]) => {
+        const isActive = currentLocation.toLowerCase() === loc.toLowerCase();
+        const activeClasses = isActive
+          ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+          : 'bg-zinc-50 hover:bg-emerald-50 text-zinc-700 hover:text-emerald-800 border-zinc-200/80 hover:border-emerald-200';
+        const badgeClasses = isActive
+          ? 'bg-white/25 text-white'
+          : 'bg-zinc-200/80 text-zinc-700';
+
+        return `
+          <button
+            onclick="toggleLocationFilter('${escapeHtml(loc)}')"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium whitespace-nowrap transition cursor-pointer ${activeClasses}"
+            title="Filter all ${count} saved reels in ${escapeHtml(loc)}"
+          >
+            <span>${escapeHtml(loc)}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${badgeClasses}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleLocationFilter(loc) {
+      if (currentLocation.toLowerCase() === loc.toLowerCase()) {
+        currentLocation = '';
+      } else {
+        currentLocation = loc;
+        currentCategory = 'all';
+        if (!isLocationsOpen) toggleLocationsDrawer();
+      }
+      renderAll();
+    }
+
+    function clearLocationFilter() {
+      currentLocation = '';
+      renderAll();
+    }
+
+    // =========================================================================
+    // 6. FILTERING, SORTING & RENDERING PIPELINE
+    // =========================================================================
+    function getFilteredReels() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = reels.filter(reel => {
+        const matchesCat = currentCategory === 'all' || reel.category === currentCategory;
+        const matchesVis =
+          currentVisibility === 'all' ||
+          (currentVisibility === 'shared' && reel.shared) ||
+          (currentVisibility === 'personal' && !reel.shared);
+
+        const matchesLoc =
+          !currentLocation ||
+          (reel.location && getCanonicalTerms(reel.location).some(t => t.toLowerCase() === currentLocation.toLowerCase()));
+
+        const matchesNeedsInfo = !onlyNeedsInfo || needsInfoCheck(reel);
+
+        const matchesSearch =
+          !q ||
+          (reel.title && reel.title.toLowerCase().includes(q)) ||
+          (reel.desc && reel.desc.toLowerCase().includes(q)) ||
+          (reel.location && reel.location.toLowerCase().includes(q)) ||
+          (reel.buyLink && reel.buyLink.toLowerCase().includes(q));
+
+        return matchesCat && matchesVis && matchesLoc && matchesNeedsInfo && matchesSearch;
+      });
+
+      if (currentSort === 'newest') {
+        return [...filtered].reverse();
+      }
+      if (currentSort === 'title-asc') {
+        return [...filtered].sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+      }
+      if (currentSort === 'title-desc') {
+        return [...filtered].sort((a, b) => (b.title || '').localeCompare(a.title || ''));
+      }
+      if (currentSort === 'location-asc') {
+        return [...filtered].sort((a, b) => {
+          const la = (a.location || 'zzz').toLowerCase();
+          const lb = (b.location || 'zzz').toLowerCase();
+          return la.localeCompare(lb);
+        });
+      }
+      return filtered;
+    }
+
+    function updateCounters() {
+      const total = reels.length;
+      const sharedCount = reels.filter(r => r.shared).length;
+      const personalCount = total - sharedCount;
+      const needsInfoCount = reels.filter(needsInfoCheck).length;
+
+      document.getElementById('totalSavedCount').textContent = total;
+      document.getElementById('visCountAll').textContent = total;
+      document.getElementById('visCountShared').textContent = sharedCount;
+      document.getElementById('visCountPersonal').textContent = personalCount;
+
+      const needsInfoBtn = document.getElementById('needsInfoBtn');
+      const needsInfoLabel = document.getElementById('needsInfoCount');
+      if (needsInfoCount > 0 || onlyNeedsInfo) {
+        needsInfoBtn.classList.remove('hidden');
+        needsInfoLabel.textContent = needsInfoCount;
+      } else {
+        needsInfoBtn.classList.add('hidden');
+      }
+
+      if (onlyNeedsInfo) {
+        needsInfoBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-500 bg-amber-500 text-white font-semibold transition cursor-pointer shadow-2xs';
+      } else {
+        needsInfoBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-200 bg-amber-50/80 text-amber-900 hover:bg-amber-100 font-medium transition cursor-pointer';
+      }
+
+      const visFiltered = reels.filter(r =>
+        currentVisibility === 'all' ||
+        (currentVisibility === 'shared' && r.shared) ||
+        (currentVisibility === 'personal' && !r.shared)
+      );
+
+      document.getElementById('count-all').textContent = visFiltered.length;
+      ['travel', 'outfits', 'home', 'study', 'finances'].forEach(cat => {
+        const count = visFiltered.filter(r => r.category === cat).length;
+        document.getElementById(`count-${cat}`).textContent = count;
+      });
+    }
+
+    function updateFilterStyles() {
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        const isSelected = btn.id === `tab-${currentCategory}`;
+        const badge = btn.querySelector('span:last-child');
+        if (isSelected) {
+          btn.className = 'cat-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer bg-zinc-900 text-white shadow-2xs';
+          if (badge) badge.className = 'px-1.5 py-0.5 text-[11px] rounded-full bg-white/20 text-white';
+        } else {
+          btn.className = 'cat-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer bg-white text-zinc-600 border border-zinc-200/80 hover:bg-zinc-50';
+          if (badge) badge.className = 'px-1.5 py-0.5 text-[11px] rounded-full bg-zinc-100 text-zinc-600';
+        }
+      });
+
+      document.querySelectorAll('.vis-btn').forEach(btn => {
+        const isSelected = btn.id === `vis-${currentVisibility}`;
+        btn.className = isSelected
+          ? 'vis-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-white text-zinc-900 shadow-2xs'
+          : 'vis-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer text-zinc-600 hover:text-zinc-900';
+      });
+
+      // Update Select Mode Button & Floating Bulk Action Bar
+      const selectBtn = document.getElementById('selectModeBtn');
+      const selectLabel = document.getElementById('selectModeLabel');
+      const bulkBar = document.getElementById('bulkActionBar');
+
+      if (isSelectMode) {
+        selectBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-zinc-900 bg-zinc-900 text-white text-xs sm:text-sm font-medium transition shadow-sm cursor-pointer';
+        selectLabel.textContent = 'Done';
+        bulkBar.classList.remove('hidden');
+        document.getElementById('selectedCountBadge').textContent = selectedIds.size;
+      } else {
+        selectBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 text-xs sm:text-sm font-medium transition shadow-2xs cursor-pointer';
+        selectLabel.textContent = 'Select';
+        bulkBar.classList.add('hidden');
+      }
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('reelsGrid');
+      const emptyState = document.getElementById('emptyState');
+      const locBanner = document.getElementById('activeLocationFilterBar');
+      const filtered = getFilteredReels();
+
+      document.getElementById('visibleCountLabel').textContent = filtered.length;
+
+      if (currentLocation) {
+        locBanner.classList.remove('hidden');
+        document.getElementById('activeLocationLabel').textContent = currentLocation;
+        document.getElementById('activeLocationMatchCount').textContent = filtered.length;
+      } else {
+        locBanner.classList.add('hidden');
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(reel => {
+        const meta = CATEGORY_CONFIG[reel.category] || CATEGORY_CONFIG.travel;
+        const isUrlBuyLink = reel.buyLink && (reel.buyLink.startsWith('http://') || reel.buyLink.startsWith('https://'));
+        const isSelected = selectedIds.has(reel.id);
+        const isIncomplete = needsInfoCheck(reel);
+
+        const cardBorderClass = isSelected
+          ? 'border-emerald-500 ring-2 ring-emerald-500/25 bg-emerald-50/20'
+          : 'border-zinc-200/90 bg-white';
+
+        return `
+          <article
+            id="card-${escapeHtml(reel.id)}"
+            ${isSelectMode ? `onclick="toggleCardSelection('${escapeHtml(reel.id)}')"` : ''}
+            class="rounded-2xl border p-4 sm:p-5 flex flex-col justify-between card-hover group ${cardBorderClass} ${isSelectMode ? 'cursor-pointer select-none' : ''}"
+          >
+            <div>
+              <!-- Top Row: Selection Checkbox (if active) + Category Tag + Shared Toggle -->
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${isSelectMode ? `
+                    <input
+                      type="checkbox"
+                      ${isSelected ? 'checked' : ''}
+                      onclick="event.stopPropagation(); toggleCardSelection('${escapeHtml(reel.id)}')"
+                      class="w-4 h-4 rounded accent-emerald-600 cursor-pointer shrink-0"
+                    />
+                  ` : ''}
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium truncate ${meta.badgeBg}">
+                    <span>${meta.emoji}</span>
+                    <span class="truncate">${meta.label}</span>
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${isIncomplete ? `
+                    <button
+                      type="button"
+                      onclick="event.stopPropagation(); openEditModal('${escapeHtml(reel.id)}')"
+                      class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-semibold hover:bg-amber-200 transition cursor-pointer"
+                      title="Missing description or location — click to fill in"
+                    >
+                      + Info
+                    </button>
+                  ` : ''}
+                  <button
+                    onclick="event.stopPropagation(); toggleSharedStatus('${escapeHtml(reel.id)}')"
+                    title="Click to switch between Shared & Personal"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                      reel.shared
+                        ? 'bg-amber-100/80 text-amber-900 border border-amber-300/80 hover:bg-amber-200/70'
+                        : 'bg-zinc-100 text-zinc-500 border border-transparent hover:bg-zinc-200/70 hover:text-zinc-800'
+                    }"
+                  >
+                    <span>${reel.shared ? 'Shared 🤝' : 'Personal'}</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Title -->
+              <h3 class="text-base font-bold text-zinc-900 leading-snug group-hover:text-zinc-700 transition">
+                ${escapeHtml(reel.title)}
+              </h3>
+
+              <!-- Minimal 1-Line Summary -->
+              <p class="text-xs sm:text-sm text-zinc-600 mt-1.5 leading-relaxed">
+                ${escapeHtml(reel.desc)}
+              </p>
+
+              <!-- Optional Location or Buy Tag -->
+              <div class="mt-3 flex flex-wrap items-center gap-1.5">
+                ${reel.location ? `
+                  <button
+                    onclick="event.stopPropagation(); toggleLocationFilter('${escapeHtml(getCanonicalTerms(reel.location)[0] || reel.location)}')"
+                    title="Click to filter by this destination"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-emerald-50 text-zinc-700 hover:text-emerald-800 text-xs font-medium transition cursor-pointer"
+                  >
+                    <i data-lucide="map-pin" class="w-3 h-3 text-emerald-600 shrink-0"></i>
+                    <span>${escapeHtml(reel.location)}</span>
+                  </button>
+                ` : ''}
+
+                ${reel.buyLink ? (
+                  isUrlBuyLink
+                    ? `<a href="${escapeHtml(reel.buyLink)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-medium transition">
+                        <i data-lucide="shopping-bag" class="w-3 h-3 shrink-0"></i>
+                        <span>Buy Link</span>
+                        <i data-lucide="arrow-up-right" class="w-3 h-3 shrink-0"></i>
+                      </a>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-700 text-xs font-medium">
+                        <i data-lucide="shopping-bag" class="w-3 h-3 text-zinc-500 shrink-0"></i>
+                        <span>${escapeHtml(reel.buyLink)}</span>
+                      </span>`
+                ) : ''}
+              </div>
+            </div>
+
+            <!-- Card Footer: Direct Open Reel Link + Copy/Edit/Delete -->
+            <div class="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between gap-2">
+              <a
+                href="${escapeHtml(reel.url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                onclick="event.stopPropagation()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition shadow-2xs"
+              >
+                <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                <span>Open Reel</span>
+                <i data-lucide="external-link" class="w-3 h-3 opacity-75"></i>
+              </a>
+
+              <div class="flex items-center gap-1">
+                <button
+                  onclick="event.stopPropagation(); copyReelUrl('${escapeHtml(reel.url)}')"
+                  title="Copy Reel Link"
+                  class="p-2 rounded-lg text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition cursor-pointer"
+                >
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+                <button
+                  onclick="event.stopPropagation(); openEditModal('${escapeHtml(reel.id)}')"
+                  title="Edit Details"
+                  class="p-2 rounded-lg text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition cursor-pointer"
+                >
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button
+                  onclick="event.stopPropagation(); deleteReel('${escapeHtml(reel.id)}')"
+                  title="Delete Reel"
+                  class="p-2 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                >
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      updateCounters();
+      updateFilterStyles();
+      renderLocationCounters();
+      renderGrid();
+    }
+
+    // =========================================================================
+    // 7. BULK SELECTION & ACTIONS
+    // =========================================================================
+    function toggleSelectMode() {
+      isSelectMode = !isSelectMode;
+      if (!isSelectMode) {
+        selectedIds.clear();
+      }
+      renderAll();
+    }
+
+    function toggleCardSelection(id) {
+      if (selectedIds.has(id)) {
+        selectedIds.delete(id);
+      } else {
+        selectedIds.add(id);
+      }
+      updateFilterStyles();
+      renderGrid();
+    }
+
+    function selectAllVisible() {
+      const visible = getFilteredReels();
+      visible.forEach(r => selectedIds.add(r.id));
+      updateFilterStyles();
+      renderGrid();
+    }
+
+    function clearSelection() {
+      selectedIds.clear();
+      updateFilterStyles();
+      renderGrid();
+    }
+
+    function bulkChangeCategory(newCategory) {
+      if (!newCategory) return;
+      if (selectedIds.size === 0) {
+        showToast('Select at least one reel first.', 'ℹ️');
+        document.getElementById('bulkCategorySelect').value = '';
+        return;
+      }
+      const count = selectedIds.size;
+      reels = reels.map(r => selectedIds.has(r.id) ? { ...r, category: newCategory } : r);
+      document.getElementById('bulkCategorySelect').value = '';
+      saveToStorage();
+      renderAll();
+      showToast(`Moved ${count} reel${count > 1 ? 's' : ''} to ${CATEGORY_CONFIG[newCategory].label}.`, '📁');
+    }
+
+    function bulkSetShared(sharedState) {
+      if (selectedIds.size === 0) {
+        showToast('Select at least one reel first.', 'ℹ️');
+        return;
+      }
+      const count = selectedIds.size;
+      reels = reels.map(r => selectedIds.has(r.id) ? { ...r, shared: sharedState } : r);
+      saveToStorage();
+      renderAll();
+      showToast(
+        sharedState
+          ? `Marked ${count} reel${count > 1 ? 's' : ''} as Shared 🤝`
+          : `Moved ${count} reel${count > 1 ? 's' : ''} to Personal 🔒`,
+        sharedState ? '🤝' : '🔒'
+      );
+    }
+
+    function bulkDeleteSelected() {
+      if (selectedIds.size === 0) {
+        showToast('Select at least one reel to delete.', 'ℹ️');
+        return;
+      }
+      const count = selectedIds.size;
+      lastDeletedSnapshot = [...reels];
+      reels = reels.filter(r => !selectedIds.has(r.id));
+      selectedIds.clear();
+      saveToStorage();
+      renderAll();
+      showToast(`Deleted ${count} reel${count > 1 ? 's' : ''}.`, '🗑️', true);
+    }
+
+    // =========================================================================
+    // 8. FILTER & UTILITY ACTIONS
+    // =========================================================================
+    function setCategoryFilter(category) {
+      currentCategory = category;
+      renderAll();
+    }
+
+    function setVisibilityFilter(vis) {
+      currentVisibility = vis;
+      renderAll();
+    }
+
+    function toggleNeedsInfoFilter() {
+      onlyNeedsInfo = !onlyNeedsInfo;
+      renderAll();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (searchQuery.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderGrid();
+    }
+
+    function clearSearch() {
+      searchQuery = '';
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderGrid();
+    }
+
+    function handleSortChange(val) {
+      currentSort = val;
+      renderGrid();
+    }
+
+    function resetAllFilters() {
+      currentCategory = 'all';
+      currentVisibility = 'all';
+      currentLocation = '';
+      onlyNeedsInfo = false;
+      currentSort = 'default';
+      document.getElementById('sortSelect').value = 'default';
+      clearSearch();
+      renderAll();
+    }
+
+    function pickRandomReel() {
+      const pool = getFilteredReels();
+      if (pool.length === 0) {
+        showToast('No reels in the current view to pick from.', 'ℹ️');
+        return;
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      const cardEl = document.getElementById(`card-${chosen.id}`);
+      if (cardEl) {
+        cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        cardEl.classList.remove('highlight-reel');
+        void cardEl.offsetWidth; // trigger reflow
+        cardEl.classList.add('highlight-reel');
+        showToast(`Picked: ${chosen.title}`, '🎲');
+      }
+    }
+
+    function toggleSharedStatus(id) {
+      const idx = reels.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      reels[idx].shared = !reels[idx].shared;
+      saveToStorage();
+      renderAll();
+      showToast(reels[idx].shared ? 'Marked as Shared 🤝' : 'Moved to Personal 🔒');
+    }
+
+    function deleteReel(id) {
+      const target = reels.find(r => r.id === id);
+      if (!target) return;
+      lastDeletedSnapshot = [...reels];
+      reels = reels.filter(r => r.id !== id);
+      selectedIds.delete(id);
+      saveToStorage();
+      renderAll();
+      showToast(`Deleted "${target.title}"`, '🗑️', true);
+    }
+
+    function undoLastDelete() {
+      if (!lastDeletedSnapshot) return;
+      reels = [...lastDeletedSnapshot];
+      lastDeletedSnapshot = null;
+      saveToStorage();
+      renderAll();
+      hideToast();
+      showToast('Restored deleted reels!', '↩️');
+    }
+
+    function copyReelUrl(url) {
+      const tempInput = document.createElement('input');
+      tempInput.value = url;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('Reel link copied!', '📋');
+    }
+
+    // =========================================================================
+    // 9. ADD / EDIT MODAL LOGIC (WITH DUPLICATE CHECK)
+    // =========================================================================
+    function checkDuplicateUrl(rawVal) {
+      const warnBox = document.getElementById('duplicateUrlWarning');
+      const editId = document.getElementById('editReelId').value;
+      const cleaned = cleanInstagramUrl(rawVal);
+
+      if (!cleaned) {
+        warnBox.classList.add('hidden');
+        return;
+      }
+
+      const existing = reels.find(r => r.id !== editId && cleanInstagramUrl(r.url).toLowerCase() === cleaned.toLowerCase());
+      if (existing) {
+        document.getElementById('duplicateUrlTitle').textContent = existing.title;
+        document.getElementById('editDuplicateBtn').onclick = () => openEditModal(existing.id);
+        warnBox.classList.remove('hidden');
+      } else {
+        warnBox.classList.add('hidden');
+      }
+    }
+
+    function openAddModal() {
+      document.getElementById('modalTitle').textContent = 'Save New Reel';
+      document.getElementById('editReelId').value = '';
+      document.getElementById('reelForm').reset();
+      document.getElementById('duplicateUrlWarning').classList.add('hidden');
+      document.getElementById('reelCategory').value = currentCategory !== 'all' ? currentCategory : 'travel';
+      setFormVisibility(currentVisibility === 'shared');
+      toggleDynamicFormFields();
+      document.getElementById('reelModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function openEditModal(id) {
+      const reel = reels.find(r => r.id === id);
+      if (!reel) return;
+      document.getElementById('modalTitle').textContent = 'Edit Saved Reel';
+      document.getElementById('editReelId').value = reel.id;
+      document.getElementById('reelUrl').value = reel.url;
+      document.getElementById('reelTitle').value = reel.title;
+      document.getElementById('reelCategory').value = reel.category;
+      document.getElementById('reelLocation').value = reel.location || '';
+      document.getElementById('reelBuyLink').value = reel.buyLink || '';
+      document.getElementById('reelDesc').value = reel.desc || '';
+      document.getElementById('duplicateUrlWarning').classList.add('hidden');
+      setFormVisibility(Boolean(reel.shared));
+      toggleDynamicFormFields();
+      document.getElementById('reelModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAddModal() {
+      document.getElementById('reelModal').classList.add('hidden');
+    }
+
+    function setFormVisibility(isShared) {
+      document.getElementById('reelIsShared').value = isShared ? 'true' : 'false';
+      const pBtn = document.getElementById('formVisPersonal');
+      const sBtn = document.getElementById('formVisShared');
+      if (isShared) {
+        sBtn.className = 'py-1.5 rounded-lg text-xs font-medium bg-amber-100 text-amber-900 shadow-2xs transition cursor-pointer';
+        pBtn.className = 'py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-900 transition cursor-pointer';
+      } else {
+        pBtn.className = 'py-1.5 rounded-lg text-xs font-medium bg-white text-zinc-900 shadow-2xs transition cursor-pointer';
+        sBtn.className = 'py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-900 transition cursor-pointer';
+      }
+    }
+
+    function toggleDynamicFormFields() {
+      const cat = document.getElementById('reelCategory').value;
+      const locGroup = document.getElementById('fieldLocationGroup');
+      const buyGroup = document.getElementById('fieldBuyLinkGroup');
+
+      if (cat === 'travel') {
+        locGroup.classList.remove('hidden');
+        buyGroup.classList.add('hidden');
+      } else if (cat === 'outfits' || cat === 'home') {
+        locGroup.classList.add('hidden');
+        buyGroup.classList.remove('hidden');
+      } else {
+        locGroup.classList.add('hidden');
+        buyGroup.classList.add('hidden');
+      }
+    }
+
+    function saveReelForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editReelId').value;
+      const category = document.getElementById('reelCategory').value;
+      const cleanedUrl = cleanInstagramUrl(document.getElementById('reelUrl').value);
+
+      const newReelObj = {
+        id: editId || 'reel-' + Date.now(),
+        title: document.getElementById('reelTitle').value.trim(),
+        category,
+        url: cleanedUrl,
+        location: category === 'travel' ? document.getElementById('reelLocation').value.trim() : '',
+        buyLink: (category === 'outfits' || category === 'home') ? document.getElementById('reelBuyLink').value.trim() : '',
+        shared: document.getElementById('reelIsShared').value === 'true',
+        desc: document.getElementById('reelDesc').value.trim()
+      };
+
+      if (editId) {
+        const idx = reels.findIndex(r => r.id === editId);
+        if (idx !== -1) reels[idx] = newReelObj;
+        showToast('Reel updated!');
+      } else {
+        reels.unshift(newReelObj);
+        showToast('New reel saved!');
+      }
+
+      saveToStorage();
+      closeAddModal();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 10. IMPORT / EXPORT & STANDALONE HTML GENERATOR
+    // =========================================================================
+    function openImportExportModal() {
+      document.getElementById('importJsonInput').value = '';
+      document.getElementById('jsonFileUpload').value = '';
+      document.getElementById('importExportModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeImportExportModal() {
+      document.getElementById('importExportModal').classList.add('hidden');
+    }
+
+    function handleJsonFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('importJsonInput').value = e.target.result || '';
+        showToast(`Loaded ${file.name} — click Append or Replace All.`, '📄');
+      };
+      reader.readAsText(file);
+    }
+
+    function processBulkImport(replaceAll) {
+      const raw = document.getElementById('importJsonInput').value.trim();
+      if (!raw) {
+        showToast('Paste a JSON array or upload a .json file first.', '⚠️');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error('JSON must be an array');
+
+        const existingUrls = new Set(reels.map(r => cleanInstagramUrl(r.url).toLowerCase()));
+        let skippedCount = 0;
+
+        const sanitized = [];
+        parsed.forEach((item, index) => {
+          const cleanUrl = cleanInstagramUrl(item.url || 'https://www.instagram.com/');
+          if (!replaceAll && existingUrls.has(cleanUrl.toLowerCase())) {
+            skippedCount++;
+            return;
+          }
+          existingUrls.add(cleanUrl.toLowerCase());
+          sanitized.push({
+            id: item.id || `imp-${Date.now()}-${index}`,
+            title: String(item.title || 'Untitled Reel').trim(),
+            category: ['travel', 'outfits', 'home', 'study', 'finances'].includes(item.category) ? item.category : 'travel',
+            url: cleanUrl,
+            location: String(item.location || '').trim(),
+            buyLink: String(item.buyLink || '').trim(),
+            shared: Boolean(item.shared),
+            desc: String(item.desc || '').trim()
+          });
+        });
+
+        if (replaceAll) {
+          reels = sanitized;
+        } else {
+          reels = [...sanitized, ...reels];
+        }
+
+        saveToStorage();
+        closeImportExportModal();
+        renderAll();
+        const skipNote = skippedCount > 0 ? ` (${skippedCount} duplicates skipped)` : '';
+        showToast(`Imported ${sanitized.length} reels${skipNote}!`, '✅');
+      } catch (err) {
+        showToast('Invalid JSON format. Check brackets and quotes.', '❌');
+      }
+    }
+
+    function resetToOriginalAll() {
+      reels = [...INITIAL_REELS];
+      selectedIds.clear();
+      saveToStorage();
+      closeImportExportModal();
+      resetAllFilters();
+      showToast(`Restored all ${INITIAL_REELS.length} default reels.`, '🔄');
+    }
+
+    function downloadJsonBackup() {
+      const dataStr = JSON.stringify(reels, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `saved-reels-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded!', '💾');
+    }
+
+    function downloadUpdatedHtmlFile() {
+      try {
+        const currentHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const serializedReels = JSON.stringify(reels, null, 2)
+          .replace(/<\/script>/gi, '<\\/script>');
+
+        const markerRegex = /\/\* INITIAL_REELS_START \*\/[\s\S]*?\/\* INITIAL_REELS_END \*\//;
+        if (!markerRegex.test(currentHtml)) {
+          showToast('Could not locate data block for HTML export.', '⚠️');
+          return;
+        }
+
+        const updatedHtml = currentHtml.replace(
+          markerRegex,
+          `/* INITIAL_REELS_START */\n    const INITIAL_REELS = ${serializedReels};\n    /* INITIAL_REELS_END */`
+        );
+
+        const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `saved-reels-hub-${reels.length}-reels.html`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Exported standalone HTML with ${reels.length} reels!`, '📦');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to export HTML file.', '❌');
+      }
+    }
+
+    function downloadMarkdownDoc() {
+      const grouped = { travel: [], outfits: [], home: [], study: [], finances: [] };
+      reels.forEach(r => {
+        if (grouped[r.category]) grouped[r.category].push(r);
+      });
+
+      let md = `# Saved Reels Hub (${reels.length} Reels)\n_Generated on ${new Date().toLocaleDateString()}_\n\n`;
+      for (const [catKey, list] of Object.entries(grouped)) {
+        const meta = CATEGORY_CONFIG[catKey];
+        md += `## ${meta.emoji} ${meta.label} (${list.length})\n`;
+        if (list.length === 0) {
+          md += `- _No reels saved in this category yet._\n\n`;
+          continue;
+        }
+        list.forEach(item => {
+          const sharedTag = item.shared ? ' `[Shared 🤝]`' : '';
+          const locTag = item.location ? ` — **${item.location}**` : '';
+          const buyTag = item.buyLink ? ` — _Shop: ${item.buyLink}_` : '';
+          md += `- **[${item.title}](${item.url})**${sharedTag}${locTag}${buyTag}: ${item.desc}\n`;
+        });
+        md += `\n`;
+      }
+
+      const blob = new Blob([md], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Saved-Reels-Hub-${new Date().toISOString().slice(0, 10)}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Markdown document exported!', '📄');
+    }
+
+    // =========================================================================
+    // 11. UTILITIES (ESCAPE, TOAST & KEYBOARD SHORTCUTS)
+    // =========================================================================
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(msg, icon = '✓', showUndo = false) {
+      const toast = document.getElementById('toast');
+      const undoBtn = document.getElementById('toastUndoBtn');
+      document.getElementById('toastMessage').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+
+      if (showUndo) {
+        undoBtn.classList.remove('hidden');
+      } else {
+        undoBtn.classList.add('hidden');
+      }
+
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimeoutId);
+      toastTimeoutId = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, showUndo ? 5500 : 2800);
+    }
+
+    function hideToast() {
+      clearTimeout(toastTimeoutId);
+      document.getElementById('toast').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+      // Press '/' or Cmd/Ctrl+K to focus search bar
+      if ((e.key === '/' && !isTyping) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+        e.preventDefault();
+        const searchEl = document.getElementById('searchInput');
+        searchEl.focus();
+        searchEl.select();
+      }
+
+      // Press Escape to close open modals or exit Select Mode
+      if (e.key === 'Escape') {
+        if (!document.getElementById('reelModal').classList.contains('hidden')) {
+          closeAddModal();
+        } else if (!document.getElementById('importExportModal').classList.contains('hidden')) {
+          closeImportExportModal();
+        } else if (!document.getElementById('syncModal').classList.contains('hidden')) {
+          closeSyncModal();
+        } else if (isSelectMode) {
+          toggleSelectMode();
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
